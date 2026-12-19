@@ -1020,6 +1020,17 @@ function attachQuestionImage(idx, ev) {
   const f = ev.target.files[0]; if (!f) return;
   const rd = new FileReader(); rd.onload = () => { getActiveCatalog().questions[idx].image = rd.result; saveDB(); renderAdminQuestions(); }; rd.readAsDataURL(f);
 }
+let draggedQuestionIndex = null;
+
+function moveQuestion(fromIdx, toIdx) {
+  const qs = getActiveCatalog().questions;
+  if (fromIdx === toIdx || fromIdx < 0 || toIdx < 0 || fromIdx >= qs.length || toIdx >= qs.length) return;
+  const [moved] = qs.splice(fromIdx, 1);
+  qs.splice(toIdx, 0, moved);
+  saveDB();
+  renderAdminQuestions();
+}
+
 function renderAdminQuestions() {
   const qs = getActiveCatalog().questions;
   document.getElementById('admin-q-count').textContent = qs.length;
@@ -1030,12 +1041,54 @@ function renderAdminQuestions() {
     const card = document.createElement('div');
     card.className = 'card space-y';
     card.style.padding = '14px';
+    card.style.transition = 'border-color 0.15s, opacity 0.15s';
+    card.draggable = true;
+
+    card.addEventListener('dragstart', (e) => {
+      if (['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON'].includes(e.target.tagName)) {
+        e.preventDefault();
+        return;
+      }
+      draggedQuestionIndex = i;
+      card.style.opacity = '0.5';
+      e.dataTransfer.effectAllowed = 'move';
+    });
+
+    card.addEventListener('dragend', () => {
+      card.style.opacity = '1';
+      draggedQuestionIndex = null;
+    });
+
+    card.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      card.style.borderColor = 'var(--dw-gold)';
+    });
+
+    card.addEventListener('dragleave', () => {
+      card.style.borderColor = 'var(--dw-border)';
+    });
+
+    card.addEventListener('drop', (e) => {
+      e.preventDefault();
+      card.style.borderColor = 'var(--dw-border)';
+      if (draggedQuestionIndex !== null && draggedQuestionIndex !== i) {
+        moveQuestion(draggedQuestionIndex, i);
+      }
+    });
 
     const topBar = document.createElement('div');
     topBar.className = 'top-bar';
     topBar.innerHTML = `
-      <strong>Aufgabe ${i + 1} (${q.type.toUpperCase()})</strong>
+      <div class="flex-row" style="cursor:grab;" title="Hier anfassen und ziehen, um die Reihenfolge zu ändern">
+        <span style="font-size:1.2rem;color:var(--dw-gold);font-weight:900;user-select:none;">⋮⋮</span>
+        <strong>Aufgabe ${i + 1} (${q.type.toUpperCase()})</strong>
+      </div>
       <div class="flex-row">
+        <button type="button" onclick="moveQuestion(${i}, ${i - 1})" ${i === 0 ? 'disabled' : ''}
+                class="btn-outline" style="padding:4px 9px;font-size:0.8rem;" title="Nach oben">↑</button>
+        <button type="button" onclick="moveQuestion(${i}, ${i + 1})" ${i === qs.length - 1 ? 'disabled' : ''}
+                class="btn-outline" style="padding:4px 9px;font-size:0.8rem;" title="Nach unten">↓</button>
         <label style="margin:0;">Pkt:
           <input type="number" value="${q.points || 1}" min="1" style="width:65px;display:inline;"
                  onchange="getActiveCatalog().questions[${i}].points = parseInt(this.value) || 1">
