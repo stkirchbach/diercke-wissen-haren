@@ -1617,5 +1617,80 @@ function printCertificates() {
   }, 500);
 }
 </script>
+
+<script>
+const CLOUD_API_URL = 'https://script.google.com/macros/s/AKfycbyrarMQXyeTFixLStSG4SoL6LdotMMmV-93LGDwzdQHgPZm2_f0GjEMJDOCQuMeG8lhDA/exec';
+let cloudSyncReady = CLOUD_API_URL.startsWith('https://');
+
+async function syncFromCloud(initial = false) {
+  if (!cloudSyncReady) return;
+  try {
+    const res = await fetch(CLOUD_API_URL + '?t=' + Date.now());
+    if (!res.ok) return;
+    const remote = await res.json();
+
+    if (remote && !remote.empty && remote.catalogs) {
+      db = remote;
+      localStorage.setItem(DB_KEY, JSON.stringify(db));
+      if (!document.getElementById('view-admin').classList.contains('hidden')) {
+        renderCatalogControls();
+        renderResultsTable();
+        renderTokensTable();
+      }
+    } else if (initial) {
+      await pushAllToCloud();
+    }
+  } catch (e) {
+    console.warn('Cloud-Sync pausiert:', e);
+  }
+}
+
+async function pushAllToCloud() {
+  if (!cloudSyncReady) return;
+  try {
+    await fetch(CLOUD_API_URL + '?action=save_all', {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(db)
+    });
+  } catch (e) {}
+}
+
+const _origSaveDB = saveDB;
+saveDB = async function() {
+  await _origSaveDB();
+  await pushAllToCloud();
+};
+
+if (typeof saveSingleSubmissionJson === 'function') {
+  const _origSaveSingleJson = saveSingleSubmissionJson;
+  saveSingleSubmissionJson = async function(sub) {
+    if (cloudSyncReady) {
+      try {
+        const res = await fetch(CLOUD_API_URL + '?action=submit_student', {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(sub)
+        });
+        if (res.ok) return;
+      } catch (e) {}
+    }
+    await _origSaveSingleJson(sub);
+  };
+}
+
+exitAdmin = async function() {
+  await saveDB();
+  currentUser = null;
+  showView('view-student-login');
+};
+
+syncFromCloud(true);
+setInterval(() => {
+  if (cloudSyncReady && !document.getElementById('view-admin').classList.contains('hidden')) {
+    syncFromCloud(false);
+  }
+}, 4000);
+</script>
 </body>
 </html>
