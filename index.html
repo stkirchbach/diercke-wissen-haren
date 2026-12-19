@@ -359,14 +359,29 @@
           <tbody id="catalog-overview-table"></tbody>
         </table>
       </div>
-      <div class="card flex-row" style="background:#EFECE2;">
-        <div style="flex:1;min-width:200px;"><label>Fragenkatalog</label><select id="catalog-select" onchange="switchCatalog(this.value)"></select></div>
-        <div style="width:185px;"><label>Sichtbarkeit</label><select id="catalog-visibility" onchange="updateCatalogMeta()"><option value="private">Privat (Nur ich)</option><option value="shared">Mit Kollegium teilen</option></select></div>
-        <div style="width:195px;"><label>Modus</label><select id="catalog-mode" onchange="updateCatalogMeta()"><option value="competition">Wettbewerb</option><option value="test">Unterricht: Test</option><option value="homework">Unterricht: Hausaufgabe</option></select></div>
-        <div style="width:115px;"><label>Zeit (Min.)</label><input type="number" id="catalog-timer" value="0" min="0" max="180" onchange="updateCatalogMeta()"></div>
-        <div class="flex-row" style="align-self:flex-end;">
-          <button type="button" onclick="createNewCatalog()" class="btn-primary">+ Katalog</button>
-          <button type="button" onclick="deleteCurrentCatalog()" class="btn-danger">Löschen</button>
+           <div class="card flex-row" style="background:#EFECE2;justify-content:space-between;">
+        <div style="flex:1;min-width:200px;">
+          <label>Einstellungen für aktiven Katalog</label>
+          <div id="active-catalog-label" style="font-weight:800;color:var(--dw-teal);padding:9px 0;">—</div>
+        </div>
+        <div style="width:190px;">
+          <label>Sichtbarkeit</label>
+          <select id="catalog-visibility" onchange="updateCatalogMeta()">
+            <option value="private">Privat (Nur ich)</option>
+            <option value="shared">Mit Kollegium teilen</option>
+          </select>
+        </div>
+        <div style="width:195px;">
+          <label>Modus</label>
+          <select id="catalog-mode" onchange="updateCatalogMeta()">
+            <option value="competition">Wettbewerb</option>
+            <option value="test">Unterricht: Test</option>
+            <option value="homework">Unterricht: Hausaufgabe</option>
+          </select>
+        </div>
+        <div style="width:120px;">
+          <label>Zeit (Min.)</label>
+          <input type="number" id="catalog-timer" value="0" min="0" max="180" onchange="updateCatalogMeta()">
         </div>
       </div>
 
@@ -955,11 +970,11 @@ function renderCatalogControls() {
   const vis = getVisibleCatalogIds();
   if (!vis.includes(db.activeCatalogId) && vis.length) db.activeCatalogId = vis[0];
   const cat = getActiveCatalog();
-  const sel = document.getElementById('catalog-select');
 
-  sel.innerHTML = vis.map(id =>
-    `<option value="${id}" ${id === cat.id ? 'selected' : ''}>${db.catalogs[id].title} (${db.catalogs[id].questions.length} Fr.)</option>`
-  ).join('');
+  const activeLbl = document.getElementById('active-catalog-label');
+  if (activeLbl) {
+    activeLbl.textContent = `${cat.title} (${(cat.questions || []).length} Fragen)`;
+  }
 
   document.getElementById('catalog-visibility').value = cat.visibility || 'shared';
   document.getElementById('catalog-mode').value = cat.mode || 'competition';
