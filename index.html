@@ -383,6 +383,13 @@
           <label>Zeit (Min.)</label>
           <input type="number" id="catalog-timer" value="0" min="0" max="180" onchange="updateCatalogMeta()">
         </div>
+        <div id="catalog-lock-box" class="hidden" style="width:185px;">
+          <label>Wettbewerbs-Schutz</label>
+          <select id="catalog-locked" onchange="updateCatalogMeta()">
+            <option value="false">Bearbeitbar</option>
+            <option value="true">Offiziell (Schreibschutz)</option>
+          </select>
+        </div>
       </div>
 
       <div class="grid-2">
@@ -433,7 +440,13 @@
       </div>
       <div class="card space-y">
         <div class="top-bar">
-          <h3>Zugänge (<span id="token-total-count">0</span>)</h3>
+          <div class="flex-row">
+            <h3 style="margin:0;">Zugänge (<span id="token-total-count">0</span>)</h3>
+            <select id="tokens-scope-filter" onchange="renderTokensTable()" style="width:auto;padding:6px 12px;font-size:0.86rem;">
+              <option value="mine">Meine Klassen / Zugänge</option>
+              <option value="all">Alle Klassen (Schulweit)</option>
+            </select>
+          </div>
           <div class="flex-row">
             <button type="button" onclick="selectSubmissionFolder()" class="btn-primary">Abgabe-Ordner wählen</button>
             <span id="folder-status-badge" class="badge badge-gold">Kein Ordner gewählt</span>
@@ -448,11 +461,16 @@
 
     <!-- TAB 3: AUSWERTUNG -->
     <div id="tab-results" class="admin-panel hidden space-y">
-      <div class="card top-bar">
-        <h3>Ergebnisliste (Güte → Stichfragen 1–3 → Klasse)</h3>
+            <div class="card top-bar">
+        <div class="flex-row">
+          <h3 style="margin:0;">Ergebnisliste</h3>
+          <select id="results-scope-filter" onchange="renderResultsTable()" style="width:auto;padding:6px 12px;font-size:0.86rem;">
+            <option value="mine">Meine Klassen / Kataloge</option>
+            <option value="all">Schulweite Gesamtauswertung</option>
+          </select>
+        </div>
         <div class="flex-row">
           <button type="button" onclick="openFreetextReviewModal(false)" class="btn-amber">Freitexte prüfen</button>
-          <button type="button" onclick="importSubmissionsFromFolder()" class="btn-primary">Ordner-Abgaben einlesen (1-Klick)</button>
           <button type="button" onclick="exportResultsCSV()" class="btn-success">CSV exportieren</button>
           <button type="button" onclick="clearAllSubmissions()" class="btn-danger">Ergebnisse leeren</button>
         </div>
@@ -495,15 +513,28 @@
 
 <!-- MODAL: LEHRKRAFT-KONTEN VERWALTEN -->
 <div id="modal-user-manager" class="hidden modal-backdrop">
-  <div class="card poster-frame-teal" style="max-width:620px;width:100%;">
-    <div class="top-bar"><h3>Lehrkraft-Konten verwalten</h3><button type="button" onclick="document.getElementById('modal-user-manager').classList.add('hidden')" class="btn-outline" style="padding:6px 12px;">Schließen</button></div>
+  <div class="card poster-frame-teal" style="max-width:780px;width:100%;">
+    <div class="top-bar">
+      <h3>Konten & Rollen verwalten</h3>
+      <button type="button" onclick="document.getElementById('modal-user-manager').classList.add('hidden')" class="btn-outline" style="padding:6px 12px;">Schließen</button>
+    </div>
     <div class="flex-row" style="margin:12px 0;align-items:flex-end;">
-      <div style="width:100px;"><label>Kürzel</label><input type="text" id="new-user-code" placeholder="MUE" style="text-transform:uppercase;"></div>
+      <div style="width:95px;"><label>Kürzel</label><input type="text" id="new-user-code" placeholder="MUE" style="text-transform:uppercase;"></div>
       <div style="flex:1;"><label>Name</label><input type="text" id="new-user-name" placeholder="Herr Müller"></div>
-      <div style="width:140px;"><label>Passwort</label><input type="text" id="new-user-pw" placeholder="Passwort"></div>
+      <div style="width:165px;">
+        <label>Rolle</label>
+        <select id="new-user-role">
+          <option value="teacher">Lehrkraft</option>
+          <option value="fachobmann">Fachobmann/-frau</option>
+        </select>
+      </div>
+      <div style="width:130px;"><label>Passwort</label><input type="text" id="new-user-pw" placeholder="Passwort"></div>
       <button type="button" onclick="addTeacherAccount()" class="btn-success">+ Anlegen</button>
     </div>
-    <table><thead><tr><th>Kürzel</th><th>Name</th><th>Rolle</th><th>Aktion</th></tr></thead><tbody id="user-accounts-table"></tbody></table>
+    <table>
+      <thead><tr><th>Kürzel</th><th>Name</th><th>Rolle</th><th>Aktionen</th></tr></thead>
+      <tbody id="user-accounts-table"></tbody>
+    </table>
   </div>
 </div>
 
@@ -571,8 +602,21 @@ function getActiveCatalog() {
   return db.catalogs[db.activeCatalogId];
 }
 
+const ROLE_LEVEL = { teacher: 1, fachobmann: 2, admin: 3 };
+const ROLE_LABELS = { teacher: 'Lehrkraft', fachobmann: 'Fachobmann/-frau', admin: 'Haupt-Admin' };
+
+function getRoleLevel(user) {
+  if (!user) return 0;
+  return ROLE_LEVEL[user.role] || 1;
+}
+
+function isCatalogReadOnly(cat) {
+  if (!cat || !cat.locked) return false;
+  return getRoleLevel(currentUser) < 2;
+}
+
 function getVisibleCatalogIds() {
-  if (!currentUser || currentUser.role === 'admin') return Object.keys(db.catalogs);
+  if (!currentUser || getRoleLevel(currentUser) >= 2) return Object.keys(db.catalogs);
   return Object.keys(db.catalogs).filter(id => db.catalogs[id].owner === currentUser.code || db.catalogs[id].visibility === 'shared');
 }
 
@@ -909,6 +953,7 @@ async function handleAdminLogin(e) {
   const user = db.users.find(u => u.code === code && u.pw === pw);
   if (!user) { document.getElementById('admin-login-error').classList.remove('hidden'); return; }
   currentUser = user;
+
   const mode = document.getElementById('db-open-mode').value;
   if (mode === 'connect' && window.showOpenFilePicker) {
     try {
@@ -923,37 +968,123 @@ async function handleAdminLogin(e) {
       await saveDB();
     } catch (err) {}
   }
-  closeAdminModal(); showView('view-admin');
-  document.getElementById('role-badge-pill').textContent = `${user.code} (${user.role === 'admin' ? 'Admin' : 'Lehrkraft'})`;
-  document.getElementById('super-admin-bar').classList.toggle('hidden', user.role !== 'admin');
+
+   closeAdminModal();
+  showView('view-admin');
+
+  const lvl = getRoleLevel(user);
+  document.getElementById('role-badge-pill').textContent = `${user.code} (${ROLE_LABELS[user.role] || 'Lehrkraft'})`;
+  document.getElementById('super-admin-bar').classList.toggle('hidden', lvl < 2);
+  document.getElementById('catalog-lock-box').classList.toggle('hidden', lvl < 2);
+
+  const scopeSel = document.getElementById('results-scope-filter');
+  if (scopeSel) {
+    scopeSel.value = lvl >= 2 ? 'all' : 'mine';
+  }
+
+  const tokScopeSel = document.getElementById('tokens-scope-filter');
+  if (tokScopeSel) {
+    tokScopeSel.value = lvl >= 2 ? 'all' : 'mine';
+  }
+
   renderAdminAll();
 }
 
-async function exitAdmin() {
-  await saveDB();
-  currentUser = null;
-  showView('view-student-login');
+function exitAdmin() { currentUser = null; showView('view-student-login'); }
+
+function changeOwnPassword() {
+  const np = prompt('Neues Passwort für ' + currentUser.code + ':');
+  if (np && np.trim()) {
+    const u = db.users.find(x => x.code === currentUser.code);
+    if (u) { u.pw = np.trim(); saveDB(); alert('Passwort geändert.'); }
+  }
 }
 
-window.addEventListener('storage', (e) => {
-  if (e.key === DB_KEY && e.newValue) {
-    db = JSON.parse(e.newValue);
-    if (!document.getElementById('view-admin').classList.contains('hidden')) {
-      renderResultsTable();
-      renderTokensTable();
-    }
-  }
-});
-function openUserManager() { renderUserAccounts(); document.getElementById('modal-user-manager').classList.remove('hidden'); }
+function openUserManager() {
+  renderUserAccounts();
+  document.getElementById('modal-user-manager').classList.remove('hidden');
+}
+
 function addTeacherAccount() {
-  const code = document.getElementById('new-user-code').value.trim().toUpperCase(), name = document.getElementById('new-user-name').value.trim(), pw = document.getElementById('new-user-pw').value.trim();
+  const code = document.getElementById('new-user-code').value.trim().toUpperCase();
+  const name = document.getElementById('new-user-name').value.trim();
+  const role = document.getElementById('new-user-role').value;
+  const pw = document.getElementById('new-user-pw').value.trim();
+
   if (!code || !name || !pw) return alert('Bitte Kürzel, Name und Passwort ausfüllen.');
   if (db.users.some(u => u.code === code)) return alert('Kürzel existiert schon.');
-  db.users.push({ code, name, role: 'teacher', pw }); saveDB(); renderUserAccounts();
+  if (getRoleLevel(currentUser) <= ROLE_LEVEL[role]) return alert('Du kannst nur Konten unterhalb deiner eigenen Stufe anlegen.');
+
+  db.users.push({ code, name, role, pw });
+  document.getElementById('new-user-code').value = '';
+  document.getElementById('new-user-name').value = '';
+  document.getElementById('new-user-pw').value = '';
+  saveDB();
+  renderUserAccounts();
 }
-function deleteTeacherAccount(code) { if (code === 'ADMIN') return; db.users = db.users.filter(u => u.code !== code); saveDB(); renderUserAccounts(); }
+
+function promoteOrDemoteUser(code, newRole) {
+  const target = db.users.find(u => u.code === code);
+  if (!target) return;
+  const myLvl = getRoleLevel(currentUser);
+  if (getRoleLevel(target) >= myLvl || ROLE_LEVEL[newRole] >= myLvl) {
+    return alert('Keine Berechtigung für diese Rollenstufe.');
+  }
+  target.role = newRole;
+  saveDB();
+  renderUserAccounts();
+}
+
+function resetUserPassword(code) {
+  const target = db.users.find(u => u.code === code);
+  if (!target) return;
+  if (getRoleLevel(target) >= getRoleLevel(currentUser) && target.code !== currentUser.code) {
+    return alert('Das Passwort höherer oder gleichrangiger Admins kann nicht zurückgesetzt werden.');
+  }
+  const np = prompt(`Neues Passwort für ${target.name} (${target.code}) festlegen:`);
+  if (!np || !np.trim()) return;
+  target.pw = np.trim();
+  saveDB();
+  alert(`Passwort für ${target.code} wurde aktualisiert.`);
+}
+
+function deleteTeacherAccount(code) {
+  const target = db.users.find(u => u.code === code);
+  if (!target || target.role === 'admin') return;
+  if (getRoleLevel(target) >= getRoleLevel(currentUser)) {
+    return alert('Du kannst keine Konten auf deiner eigenen oder einer höheren Stufe löschen.');
+  }
+  if (!confirm(`Konto „${target.name} (${target.code})“ wirklich löschen?`)) return;
+  db.users = db.users.filter(u => u.code !== code);
+  saveDB();
+  renderUserAccounts();
+}
+
 function renderUserAccounts() {
-  document.getElementById('user-accounts-table').innerHTML = db.users.map(u => `<tr><td><strong>${u.code}</strong></td><td>${u.name}</td><td>${u.role}</td><td>${u.code !== 'ADMIN' ? `<button type="button" onclick="deleteTeacherAccount('${u.code}')" class="btn-danger" style="padding:4px 8px;font-size:0.75rem;">Löschen</button>` : '—'}</td></tr>`).join('');
+  const myLvl = getRoleLevel(currentUser);
+  document.getElementById('user-accounts-table').innerHTML = db.users.map(u => {
+    const tLvl = getRoleLevel(u);
+    const canManage = myLvl > tLvl && u.role !== 'admin';
+    const roleBadge = u.role === 'admin'
+      ? '<span class="badge badge-gold">Haupt-Admin</span>'
+      : (u.role === 'fachobmann' ? '<span class="badge">Fachobmann/-frau</span>' : '<span class="badge badge-green">Lehrkraft</span>');
+
+    let actions = '—';
+    if (canManage) {
+      const promoteBtn = u.role === 'teacher'
+        ? `<button type="button" onclick="promoteOrDemoteUser('${u.code}','fachobmann')" class="btn-amber" style="padding:4px 8px;font-size:0.75rem;">↑ Zum Fachobmann</button>`
+        : `<button type="button" onclick="promoteOrDemoteUser('${u.code}','teacher')" class="btn-outline" style="padding:4px 8px;font-size:0.75rem;">↓ Zur Lehrkraft</button>`;
+      actions = `
+        <div class="flex-row" style="gap:5px;">
+          ${promoteBtn}
+          <button type="button" onclick="resetUserPassword('${u.code}')" class="btn-outline" style="padding:4px 8px;font-size:0.75rem;">Passwort-Reset</button>
+          <button type="button" onclick="deleteTeacherAccount('${u.code}')" class="btn-danger" style="padding:4px 8px;font-size:0.75rem;">Löschen</button>
+        </div>
+      `;
+    }
+
+    return `<tr><td><strong>${u.code}</strong></td><td>${u.name}</td><td>${roleBadge}</td><td>${actions}</td></tr>`;
+  }).join('');
 }
 
 function switchAdminTab(tabId) {
@@ -970,15 +1101,25 @@ function renderCatalogControls() {
   const vis = getVisibleCatalogIds();
   if (!vis.includes(db.activeCatalogId) && vis.length) db.activeCatalogId = vis[0];
   const cat = getActiveCatalog();
+  const readOnly = isCatalogReadOnly(cat);
 
   const activeLbl = document.getElementById('active-catalog-label');
   if (activeLbl) {
-    activeLbl.textContent = `${cat.title} (${(cat.questions || []).length} Fragen)`;
+    activeLbl.innerHTML = `${cat.title} (${(cat.questions || []).length} Fragen) ${cat.locked ? '<span class="badge badge-gold" style="margin-left:6px;">Schreibschutz</span>' : ''}`;
   }
 
   document.getElementById('catalog-visibility').value = cat.visibility || 'shared';
   document.getElementById('catalog-mode').value = cat.mode || 'competition';
   document.getElementById('catalog-timer').value = cat.timeLimit || 0;
+
+  const lockSel = document.getElementById('catalog-locked');
+  if (lockSel) {
+    lockSel.value = cat.locked ? 'true' : 'false';
+  }
+
+  document.getElementById('catalog-visibility').disabled = readOnly;
+  document.getElementById('catalog-mode').disabled = readOnly;
+  document.getElementById('catalog-timer').disabled = readOnly;
 
   const genSel = document.getElementById('gen-catalog-select');
   if (genSel) {
@@ -999,16 +1140,20 @@ function renderCatalogOverviewTable(visIds) {
   tbody.innerHTML = visIds.map(id => {
     const c = db.catalogs[id];
     const isActive = id === db.activeCatalogId;
-    const isOwnerOrAdmin = currentUser && (currentUser.role === 'admin' || c.owner === currentUser.code);
+    const isOwnerOrAdmin = currentUser && (getRoleLevel(currentUser) >= 2 || (c.owner === currentUser.code && !c.locked));
     const visBadge = (c.visibility || 'shared') === 'shared'
       ? '<span class="badge badge-green">Geteilt</span>'
       : '<span class="badge badge-gold">Privat</span>';
+    const lockBadge = c.locked
+      ? '<span class="badge badge-gold" style="margin-left:6px;font-size:0.7rem;">Offiziell</span>'
+      : '';
 
     return `
       <tr style="${isActive ? 'background:#ECFDF5;' : ''}">
         <td>
           <strong>${c.title}</strong>
           ${isActive ? '<span class="badge" style="margin-left:6px;font-size:0.7rem;">Aktiv</span>' : ''}
+          ${lockBadge}
         </td>
         <td>${modeLabels[c.mode] || 'Wettbewerb'}</td>
         <td>${visBadge}</td>
@@ -1044,11 +1189,22 @@ function switchCatalog(id) {
 
 function updateCatalogMeta() {
   const cat = getActiveCatalog();
+  if (isCatalogReadOnly(cat)) return;
   cat.visibility = document.getElementById('catalog-visibility').value;
   cat.mode = document.getElementById('catalog-mode').value;
   cat.timeLimit = parseInt(document.getElementById('catalog-timer').value) || 0;
+  if (getRoleLevel(currentUser) >= 2) {
+    const lockSel = document.getElementById('catalog-locked');
+    if (lockSel) {
+      cat.locked = lockSel.value === 'true';
+    }
+  }
   saveDB();
   renderCatalogControls();
+  renderAdminQuestions();
+  if (readOnly) {
+    container.querySelectorAll('input, button, select').forEach(el => { el.disabled = true; });
+  }
 }
 
 function createNewCatalog() {
@@ -1218,6 +1374,7 @@ function moveQuestion(fromIdx, toIdx) {
 
 function renderAdminQuestions() {
   const qs = getActiveCatalog().questions;
+  const readOnly = isCatalogReadOnly(getActiveCatalog());
   document.getElementById('admin-q-count').textContent = qs.length;
   const container = document.getElementById('admin-questions-list');
   container.innerHTML = '';
@@ -1386,6 +1543,9 @@ function renderAdminQuestions() {
 
     container.appendChild(card);
   });
+  if (readOnly) {
+    container.querySelectorAll('input, button, select').forEach(el => { el.disabled = true; });
+  }
 }
 
 function saveQuizState() {
@@ -1405,16 +1565,15 @@ function generateTokens() {
   const catId = document.getElementById('gen-catalog-select').value;
   if (!cls || cnt < 1) return alert('Bitte Klasse und Anzahl angeben.');
 
-  const existing = Object.values(db.tokens).filter(t => t.className === cls).length;
   for (let i = 1; i <= cnt; i++) {
-    const num = String(existing + i).padStart(2, '0');
-    const alias = `${cls}-${num}-${randPin().slice(0, 3)}`;
+    const alias = createUniqueAlias(cls);
     db.tokens[alias] = {
       seq: Object.keys(db.tokens).length + 1,
       alias,
       pin: randPin(),
       className: cls,
       catalogId: catId,
+      createdBy: currentUser ? currentUser.code : 'ADMIN',
       used: false
     };
   }
@@ -1427,17 +1586,16 @@ function extendExistingClass() {
   const cnt = parseInt(document.getElementById('extend-class-count').value) || 1;
   if (!cls) return alert('Keine bestehende Klasse vorhanden.');
 
-  const existing = Object.values(db.tokens).filter(t => t.className === cls).length;
   const sample = Object.values(db.tokens).find(t => t.className === cls);
   for (let i = 1; i <= cnt; i++) {
-    const num = String(existing + i).padStart(2, '0');
-    const alias = `${cls}-${num}-${randPin().slice(0, 3)}`;
+    const alias = createUniqueAlias(cls);
     db.tokens[alias] = {
       seq: Object.keys(db.tokens).length + 1,
       alias,
       pin: randPin(),
       className: cls,
       catalogId: sample ? sample.catalogId : db.activeCatalogId,
+      createdBy: currentUser ? currentUser.code : 'ADMIN',
       used: false
     };
   }
@@ -1453,8 +1611,22 @@ function clearAllTokens() {
   }
 }
 
+function getFilteredTokens() {
+  const scopeEl = document.getElementById('tokens-scope-filter');
+  const scope = scopeEl ? scopeEl.value : 'all';
+  let list = Object.values(db.tokens).sort((a, b) => (a.seq || 0) - (b.seq || 0));
+
+  if (scope === 'mine' && currentUser) {
+    list = list.filter(t => {
+      const cat = db.catalogs[t.catalogId];
+      return t.createdBy === currentUser.code || (!t.createdBy && cat && cat.owner === currentUser.code);
+    });
+  }
+  return list;
+}
+
 function renderTokensTable() {
-  const list = Object.values(db.tokens).sort((a, b) => (a.seq || 0) - (b.seq || 0));
+  const list = getFilteredTokens();
   document.getElementById('token-total-count').textContent = list.length;
 
   const classes = [...new Set(list.map(t => t.className))];
@@ -1481,7 +1653,7 @@ function renderTokensTable() {
 }
 
 function printControlList() {
-  const list = Object.values(db.tokens).sort((a, b) => (a.seq || 0) - (b.seq || 0));
+  const list = getFilteredTokens();
   const rowsHtml = list.map((t, i) => `
     <tr>
       <td>${t.seq || i + 1}</td>
@@ -1506,7 +1678,7 @@ function printControlList() {
 }
 
 function printPasses() {
-  const list = Object.values(db.tokens).sort((a, b) => (a.seq || 0) - (b.seq || 0));
+  const list = getFilteredTokens();
   const cardsHtml = list.map(t => `
     <div class="no-break" style="border:2px solid #173F4F;border-radius:12px;padding:12px;background:#FFFDF9;">
       <div style="font-weight:900;color:#173F4F;">DIERCKE WISSEN • Gymnasium Haren</div>
@@ -1576,7 +1748,19 @@ async function importSubmissionsFromFolder() {
   }
 }
 function getRankedSubmissions() {
-  return [...db.submissions].sort((a, b) => {
+  const scopeEl = document.getElementById('results-scope-filter');
+  const scope = scopeEl ? scopeEl.value : 'all';
+
+  let list = [...db.submissions];
+  if (scope === 'mine' && currentUser) {
+    list = list.filter(s => {
+      const cat = db.catalogs[s.catalogId];
+      const tok = db.tokens[s.alias];
+      return (cat && cat.owner === currentUser.code) || (tok && tok.createdBy === currentUser.code);
+    });
+  }
+
+  return list.sort((a, b) => {
     const qa = a.maxScore ? a.totalScore / a.maxScore : 0;
     const qb = b.maxScore ? b.totalScore / b.maxScore : 0;
     if (qb !== qa) return qb - qa;
