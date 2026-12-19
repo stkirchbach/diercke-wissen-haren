@@ -2049,6 +2049,18 @@ async function importFullBackup(e) {
   alert('Daten importiert!');
 }
 
+const certCustomNames = {};
+
+function initCertDefaults() {
+  const inp = document.getElementById('cert-date-place');
+  if (inp && !inp.value) {
+    const now = new Date();
+    const dd = String(now.getDate()).padStart(2, '0');
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    inp.value = `Haren (Ems), den ${dd}.${mm}.${now.getFullYear()}`;
+  }
+}
+
 function toggleCustomCertUpload() {
   const isCustom = document.getElementById('cert-design-select').value === 'custom';
   document.getElementById('custom-cert-box').classList.toggle('hidden', !isCustom);
@@ -2063,11 +2075,128 @@ function handleCustomCertImage(e) {
 }
 
 function getFilteredCertList() {
+  initCertDefaults();
   const ranked = getRankedSubmissions();
   const mode = document.getElementById('cert-filter-select').value;
-  return mode === 'all'
-    ? ranked
-    : ranked.filter((s, i) => i === 0 || (s.maxScore && s.totalScore / s.maxScore >= 0.8));
+  const seenClasses = new Set();
+
+  const enriched = ranked.map((s, idx) => {
+    const isSchoolWinner = idx === 0;
+    const isClassWinner = !seenClasses.has(s.className);
+    seenClasses.add(s.className);
+    let roleTitle = 'Teilnahme- & Erfolgsurkunde';
+    let roleType = 'participant';
+    if (isSchoolWinner) {
+      roleTitle = 'Schulsieger*in';
+      roleType = 'school';
+    } else if (isClassWinner) {
+      roleTitle = `Klassensieger*in (Klasse ${s.className})`;
+      roleType = 'class';
+    }
+    return { ...s, rank: idx + 1, isSchoolWinner, isClassWinner, roleTitle, roleType };
+  });
+
+  if (mode === 'school_only') return enriched.filter(x => x.isSchoolWinner);
+  if (mode === 'winners') return enriched.filter(x => x.isSchoolWinner || x.isClassWinner);
+  return enriched;
+}
+
+function renderCertNameInputs() {
+  const wrap = document.getElementById('cert-names-list');
+  if (!wrap) return;
+  const list = getFilteredCertList();
+  if (!list.length) {
+    wrap.innerHTML = '<div style="font-size:0.84rem;color:var(--dw-muted);">Noch keine Abgaben für diese Auswahl vorhanden.</div>';
+    return;
+  }
+  wrap.innerHTML = list.map((s, i) => `
+    <div class="flex-row" style="background:#FFFDF9;border:1.5px solid var(--dw-border);border-radius:8px;padding:6px 10px;">
+      <span class="badge ${s.roleType === 'school' ? 'badge-gold' : (s.roleType === 'class' ? 'badge-green' : '')}" style="min-width:145px;justify-content:center;">
+        Nr. ${i + 1}: ${s.roleType === 'school' ? 'Schulsieger*in' : (s.roleType === 'class' ? 'Kl. ' + s.className : 'Teilnahme')}
+      </span>
+      <span class="font-mono" style="font-size:0.84rem;">${s.alias}</span>
+      <input type="text"
+             placeholder="Name optional eintippen (sonst Schreiblinie)"
+             value="${(certCustomNames[s.alias] || '').replace(/"/g, '&quot;')}"
+             oninput="certCustomNames['${s.alias}'] = this.value"
+             style="flex:1;padding:6px 10px;font-size:0.88rem;">
+    </div>
+  `).join('');
+}
+
+function buildDierckeCertHtml({ subtitle, middleSectionHtml, datePlace, currentYear, badgeNrHtml = '' }) {
+  return `
+    <div class="cert-page" style="background:#CDD2DF;padding:13mm;box-sizing:border-box;position:relative;font-family:'Segoe UI',Arial,Helvetica,sans-serif;">
+      <div style="background:#FFFFFF;border:2px solid #355885;width:100%;height:100%;box-sizing:border-box;padding:28px 34px 26px 34px;display:flex;flex-direction:column;justify-content:space-between;text-align:center;position:relative;">
+        ${badgeNrHtml}
+        <div>
+          <div style="font-family:Georgia,'Times New Roman',serif;font-size:4.4rem;font-weight:900;color:#0F4C81;letter-spacing:4px;line-height:1;margin-top:8px;">
+            URKUNDE
+          </div>
+          <div style="font-size:2.55rem;font-weight:800;color:#F37032;margin-top:14px;letter-spacing:0.5px;">
+            ${subtitle}
+          </div>
+          ${middleSectionHtml}
+        </div>
+
+        <div style="margin:6px auto;">
+          <div style="display:inline-flex;align-items:center;gap:18px;background:#0F4C81;border-radius:10px;padding:12px 22px;color:#FFF;box-shadow:0 3px 10px rgba(15,76,129,0.18);">
+            <div style="text-align:center;">
+              <div style="font-family:'Arial Narrow',Impact,sans-serif;font-size:2.9rem;font-weight:900;letter-spacing:1.5px;line-height:0.95;color:#FFFFFF;">
+                DIERCKE
+              </div>
+              <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px;">
+                <span style="height:2px;width:24px;background:#F37032;display:inline-block;"></span>
+                <span style="font-size:1.15rem;font-weight:700;letter-spacing:3px;color:#93C5FD;">WISSEN</span>
+                <span style="height:2px;width:24px;background:#F37032;display:inline-block;"></span>
+              </div>
+              <div style="font-size:0.82rem;color:#E2E8F0;margin-top:4px;">Der Geographie-Wettbewerb</div>
+            </div>
+
+            <svg style="width:86px;height:86px;" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="45" fill="#4DA6D6" stroke="#FFFFFF" stroke-width="2.5"/>
+              <ellipse cx="50" cy="50" rx="22" ry="45" fill="none" stroke="#BCE3F7" stroke-width="1"/>
+              <ellipse cx="50" cy="50" rx="38" ry="45" fill="none" stroke="#BCE3F7" stroke-width="1"/>
+              <line x1="5" y1="50" x2="95" y2="50" stroke="#BCE3F7" stroke-width="1"/>
+              <line x1="12" y1="28" x2="88" y2="28" stroke="#BCE3F7" stroke-width="1"/>
+              <line x1="12" y1="72" x2="88" y2="72" stroke="#BCE3F7" stroke-width="1"/>
+              <path d="M44,18 L54,16 L58,24 L50,30 L42,27 Z" fill="#F37032"/>
+              <path d="M42,35 L56,34 L63,46 L57,68 L49,72 L45,54 L39,45 Z" fill="#F37032"/>
+              <path d="M58,20 L82,22 L86,38 L72,44 L60,36 Z" fill="#F37032"/>
+              <path d="M72,58 L84,58 L86,68 L74,70 Z" fill="#F37032"/>
+            </svg>
+          </div>
+          <div style="font-size:0.9rem;color:#355885;font-weight:700;margin-top:8px;">Gymnasium Haren • ${datePlace}</div>
+        </div>
+
+        <div style="display:flex;align-items:flex-end;justify-content:space-between;padding:0 8px 4px 8px;gap:14px;">
+          <div style="width:215px;text-align:center;">
+            <div style="border-bottom:1.5px solid #1A365D;height:36px;margin-bottom:6px;"></div>
+            <div style="font-size:0.78rem;color:#1A365D;line-height:1.3;font-weight:600;">
+              Unterschrift der Schulleitung<br>und Schulstempel
+            </div>
+          </div>
+
+          <div style="width:185px;text-align:center;">
+            <div style="border-bottom:1.5px solid #1A365D;height:36px;margin-bottom:6px;"></div>
+            <div style="font-size:0.78rem;color:#1A365D;line-height:1.3;font-weight:600;">
+              Unterschrift der Lehrkraft<br>&nbsp;
+            </div>
+          </div>
+
+          <div style="width:112px;height:126px;flex-shrink:0;">
+            <svg style="width:112px;height:126px;" viewBox="0 0 120 135">
+              <polygon points="36,88 24,132 42,122 52,132 54,90" fill="#6488B8" stroke="#1E3A5F" stroke-width="1.5"/>
+              <polygon points="84,88 96,132 78,122 68,132 66,90" fill="#6488B8" stroke="#1E3A5F" stroke-width="1.5"/>
+              <circle cx="60" cy="54" r="44" fill="#F37032" stroke="#9A3412" stroke-width="2" stroke-dasharray="10 4"/>
+              <circle cx="60" cy="54" r="35" fill="#FFFDF9" stroke="#F37032" stroke-width="2"/>
+              <text x="60" y="62" text-anchor="middle" font-family="Georgia,serif" font-size="25" font-weight="900" fill="#0F4C81">${currentYear}</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
 }
 
 function printHonorsList() {
@@ -2076,18 +2205,19 @@ function printHonorsList() {
   const rowsHtml = list.map((s, i) => `
     <tr>
       <td><strong>Nr. ${i + 1}</strong></td>
-      <td>#${i + 1}</td>
+      <td>${s.roleTitle}</td>
       <td class="font-mono">${s.alias}</td>
+      <td>${certCustomNames[s.alias] ? `<strong>${certCustomNames[s.alias]}</strong>` : '<em>(Blanko-Linie)</em>'}</td>
       <td>${s.className}</td>
       <td>${s.totalScore} / ${s.maxScore}</td>
     </tr>
   `).join('');
 
   document.getElementById('print-area').innerHTML = `
-    <h2>DIERCKE WISSEN • Gymnasium Haren — Ehrungs- & Zuordnungsliste</h2>
+    <h2>DIERCKE WISSEN ${new Date().getFullYear()} • Gymnasium Haren — Ehrungs- & Zuordnungsliste</h2>
     <p>${datePlace}</p>
     <table>
-      <thead><tr><th>Urkunden-Nr.</th><th>Rang</th><th>Teilnehmer-Alias</th><th>Klasse</th><th>Punkte</th></tr></thead>
+      <thead><tr><th>Urkunden-Nr.</th><th>Auszeichnung</th><th>Alias</th><th>Eingetragener Name</th><th>Klasse</th><th>Punkte</th></tr></thead>
       <tbody>${rowsHtml}</tbody>
     </table>
   `;
@@ -2137,77 +2267,12 @@ function printBlankCertificate(roleType) {
         </div>
       `;
 
-    document.getElementById('print-area').innerHTML = `
-      <div class="cert-page" style="background:#CDD2DF;padding:13mm;box-sizing:border-box;position:relative;font-family:'Segoe UI',Arial,Helvetica,sans-serif;">
-        <div style="background:#FFFFFF;border:2px solid #355885;width:100%;height:100%;box-sizing:border-box;padding:28px 34px 26px 34px;display:flex;flex-direction:column;justify-content:space-between;text-align:center;position:relative;">
-          <div>
-            <div style="font-family:Georgia,'Times New Roman',serif;font-size:4.4rem;font-weight:900;color:#0F4C81;letter-spacing:4px;line-height:1;margin-top:8px;">
-              URKUNDE
-            </div>
-            <div style="font-size:2.55rem;font-weight:800;color:#F37032;margin-top:14px;letter-spacing:0.5px;">
-              ${subtitle}
-            </div>
-            ${middleSectionHtml}
-          </div>
-
-          <div style="margin:6px auto;">
-            <div style="display:inline-flex;align-items:center;gap:18px;background:#0F4C81;border-radius:10px;padding:12px 22px;color:#FFF;box-shadow:0 3px 10px rgba(15,76,129,0.18);">
-              <div style="text-align:center;">
-                <div style="font-family:'Arial Narrow',Impact,sans-serif;font-size:2.9rem;font-weight:900;letter-spacing:1.5px;line-height:0.95;color:#FFFFFF;">
-                  DIERCKE
-                </div>
-                <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px;">
-                  <span style="height:2px;width:24px;background:#F37032;display:inline-block;"></span>
-                  <span style="font-size:1.15rem;font-weight:700;letter-spacing:3px;color:#93C5FD;">WISSEN</span>
-                  <span style="height:2px;width:24px;background:#F37032;display:inline-block;"></span>
-                </div>
-                <div style="font-size:0.82rem;color:#E2E8F0;margin-top:4px;">Der Geographie-Wettbewerb</div>
-              </div>
-
-              <svg style="width:86px;height:86px;" viewBox="0 0 100 100">
-                <circle cx="50" cy="50" r="45" fill="#4DA6D6" stroke="#FFFFFF" stroke-width="2.5"/>
-                <ellipse cx="50" cy="50" rx="22" ry="45" fill="none" stroke="#BCE3F7" stroke-width="1"/>
-                <ellipse cx="50" cy="50" rx="38" ry="45" fill="none" stroke="#BCE3F7" stroke-width="1"/>
-                <line x1="5" y1="50" x2="95" y2="50" stroke="#BCE3F7" stroke-width="1"/>
-                <line x1="12" y1="28" x2="88" y2="28" stroke="#BCE3F7" stroke-width="1"/>
-                <line x1="12" y1="72" x2="88" y2="72" stroke="#BCE3F7" stroke-width="1"/>
-                <path d="M44,18 L54,16 L58,24 L50,30 L42,27 Z" fill="#F37032"/>
-                <path d="M42,35 L56,34 L63,46 L57,68 L49,72 L45,54 L39,45 Z" fill="#F37032"/>
-                <path d="M58,20 L82,22 L86,38 L72,44 L60,36 Z" fill="#F37032"/>
-                <path d="M72,58 L84,58 L86,68 L74,70 Z" fill="#F37032"/>
-              </svg>
-            </div>
-            <div style="font-size:0.9rem;color:#355885;font-weight:700;margin-top:8px;">Gymnasium Haren • ${datePlace}</div>
-          </div>
-
-          <div style="display:flex;align-items:flex-end;justify-content:space-between;padding:0 8px 4px 8px;gap:14px;">
-            <div style="width:215px;text-align:center;">
-              <div style="border-bottom:1.5px solid #1A365D;height:36px;margin-bottom:6px;"></div>
-              <div style="font-size:0.78rem;color:#1A365D;line-height:1.3;font-weight:600;">
-                Unterschrift der Schulleitung<br>und Schulstempel
-              </div>
-            </div>
-
-            <div style="width:185px;text-align:center;">
-              <div style="border-bottom:1.5px solid #1A365D;height:36px;margin-bottom:6px;"></div>
-              <div style="font-size:0.78rem;color:#1A365D;line-height:1.3;font-weight:600;">
-                Unterschrift der Lehrkraft<br>&nbsp;
-              </div>
-            </div>
-
-            <div style="width:112px;height:126px;flex-shrink:0;">
-              <svg style="width:112px;height:126px;" viewBox="0 0 120 135">
-                <polygon points="36,88 24,132 42,122 52,132 54,90" fill="#6488B8" stroke="#1E3A5F" stroke-width="1.5"/>
-                <polygon points="84,88 96,132 78,122 68,132 66,90" fill="#6488B8" stroke="#1E3A5F" stroke-width="1.5"/>
-                <circle cx="60" cy="54" r="44" fill="#F37032" stroke="#9A3412" stroke-width="2" stroke-dasharray="10 4"/>
-                <circle cx="60" cy="54" r="35" fill="#FFFDF9" stroke="#F37032" stroke-width="2"/>
-                <text x="60" y="62" text-anchor="middle" font-family="Georgia,serif" font-size="25" font-weight="900" fill="#0F4C81">${currentYear}</text>
-              </svg>
-            </div>
-          </div>
-        </div>
-      </div>
-    `;
+    document.getElementById('print-area').innerHTML = buildDierckeCertHtml({
+      subtitle,
+      middleSectionHtml,
+      datePlace,
+      currentYear
+    });
   } else {
     const cls = design === 'modern' ? 'cert-modern' : (design === 'dynamic' ? 'cert-dynamic' : 'cert-classic');
     document.getElementById('print-area').innerHTML = `
@@ -2234,7 +2299,7 @@ function printBlankCertificate(roleType) {
   }, 500);
 }
   
-  function printCertificates() {
+function printCertificates() {
   const list = getFilteredCertList();
   if (!list.length) return alert('Keine Urkunden für die aktuelle Auswahl vorhanden.');
 
@@ -2267,9 +2332,7 @@ function printBlankCertificate(roleType) {
     if (design === 'diercke') {
       const isSchool = s.roleType === 'school';
       const isClass = s.roleType === 'class';
-      const subtitle = isSchool
-        ? 'Schulsieger/in'
-        : (isClass ? 'Klassensieger/in' : 'Teilnahmeurkunde');
+      const subtitle = isSchool ? 'Schulsieger/in' : (isClass ? 'Klassensieger/in' : 'Teilnahmeurkunde');
 
       const middleSectionHtml = isSchool
         ? `
@@ -2291,79 +2354,13 @@ function printBlankCertificate(roleType) {
           </div>
         `;
 
-      return `
-        <div class="cert-page" style="background:#CDD2DF;padding:13mm;box-sizing:border-box;position:relative;font-family:'Segoe UI',Arial,Helvetica,sans-serif;">
-          <div style="background:#FFFFFF;border:2px solid #355885;width:100%;height:100%;box-sizing:border-box;padding:28px 34px 26px 34px;display:flex;flex-direction:column;justify-content:space-between;text-align:center;position:relative;">
-            <div style="position:absolute;top:10px;right:14px;font-size:0.75rem;color:#7A869A;">Nr. ${i + 1}</div>
-
-            <div>
-              <div style="font-family:Georgia,'Times New Roman',serif;font-size:4.4rem;font-weight:900;color:#0F4C81;letter-spacing:4px;line-height:1;margin-top:8px;">
-                URKUNDE
-              </div>
-              <div style="font-size:2.55rem;font-weight:800;color:#F37032;margin-top:14px;letter-spacing:0.5px;">
-                ${subtitle}
-              </div>
-              ${middleSectionHtml}
-            </div>
-
-            <div style="margin:6px auto;">
-              <div style="display:inline-flex;align-items:center;gap:18px;background:#0F4C81;border-radius:10px;padding:12px 22px;color:#FFF;box-shadow:0 3px 10px rgba(15,76,129,0.18);">
-                <div style="text-align:center;">
-                  <div style="font-family:'Arial Narrow',Impact,sans-serif;font-size:2.9rem;font-weight:900;letter-spacing:1.5px;line-height:0.95;color:#FFFFFF;">
-                    DIERCKE
-                  </div>
-                  <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px;">
-                    <span style="height:2px;width:24px;background:#F37032;display:inline-block;"></span>
-                    <span style="font-size:1.15rem;font-weight:700;letter-spacing:3px;color:#93C5FD;">WISSEN</span>
-                    <span style="height:2px;width:24px;background:#F37032;display:inline-block;"></span>
-                  </div>
-                  <div style="font-size:0.82rem;color:#E2E8F0;margin-top:4px;">Der Geographie-Wettbewerb</div>
-                </div>
-
-                <svg style="width:86px;height:86px;" viewBox="0 0 100 100">
-                  <circle cx="50" cy="50" r="45" fill="#4DA6D6" stroke="#FFFFFF" stroke-width="2.5"/>
-                  <ellipse cx="50" cy="50" rx="22" ry="45" fill="none" stroke="#BCE3F7" stroke-width="1"/>
-                  <ellipse cx="50" cy="50" rx="38" ry="45" fill="none" stroke="#BCE3F7" stroke-width="1"/>
-                  <line x1="5" y1="50" x2="95" y2="50" stroke="#BCE3F7" stroke-width="1"/>
-                  <line x1="12" y1="28" x2="88" y2="28" stroke="#BCE3F7" stroke-width="1"/>
-                  <line x1="12" y1="72" x2="88" y2="72" stroke="#BCE3F7" stroke-width="1"/>
-                  <path d="M44,18 L54,16 L58,24 L50,30 L42,27 Z" fill="#F37032"/>
-                  <path d="M42,35 L56,34 L63,46 L57,68 L49,72 L45,54 L39,45 Z" fill="#F37032"/>
-                  <path d="M58,20 L82,22 L86,38 L72,44 L60,36 Z" fill="#F37032"/>
-                  <path d="M72,58 L84,58 L86,68 L74,70 Z" fill="#F37032"/>
-                </svg>
-              </div>
-              <div style="font-size:0.9rem;color:#355885;font-weight:700;margin-top:8px;">Gymnasium Haren • ${datePlace}</div>
-            </div>
-
-            <div style="display:flex;align-items:flex-end;justify-content:space-between;padding:0 8px 4px 8px;gap:14px;">
-              <div style="width:215px;text-align:center;">
-                <div style="border-bottom:1.5px solid #1A365D;height:36px;margin-bottom:6px;"></div>
-                <div style="font-size:0.78rem;color:#1A365D;line-height:1.3;font-weight:600;">
-                  Unterschrift der Schulleitung<br>und Schulstempel
-                </div>
-              </div>
-
-              <div style="width:185px;text-align:center;">
-                <div style="border-bottom:1.5px solid #1A365D;height:36px;margin-bottom:6px;"></div>
-                <div style="font-size:0.78rem;color:#1A365D;line-height:1.3;font-weight:600;">
-                  Unterschrift der Lehrkraft<br>&nbsp;
-                </div>
-              </div>
-
-              <div style="width:112px;height:126px;flex-shrink:0;">
-                <svg style="width:112px;height:126px;" viewBox="0 0 120 135">
-                  <polygon points="36,88 24,132 42,122 52,132 54,90" fill="#6488B8" stroke="#1E3A5F" stroke-width="1.5"/>
-                  <polygon points="84,88 96,132 78,122 68,132 66,90" fill="#6488B8" stroke="#1E3A5F" stroke-width="1.5"/>
-                  <circle cx="60" cy="54" r="44" fill="#F37032" stroke="#9A3412" stroke-width="2" stroke-dasharray="10 4"/>
-                  <circle cx="60" cy="54" r="35" fill="#FFFDF9" stroke="#F37032" stroke-width="2"/>
-                  <text x="60" y="62" text-anchor="middle" font-family="Georgia,serif" font-size="25" font-weight="900" fill="#0F4C81">${currentYear}</text>
-                </svg>
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
+      return buildDierckeCertHtml({
+        subtitle,
+        middleSectionHtml,
+        datePlace,
+        currentYear,
+        badgeNrHtml: `<div style="position:absolute;top:10px;right:14px;font-size:0.75rem;color:#7A869A;">Nr. ${i + 1}</div>`
+      });
     }
 
     const cls = design === 'modern' ? 'cert-modern' : (design === 'dynamic' ? 'cert-dynamic' : 'cert-classic');
