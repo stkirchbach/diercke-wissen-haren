@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DIERCKE WISSEN | Gymnasium Haren</title>
+<script src="https://cloudflare.com"></script>
+<style>
+  :root {
+    --dw-teal: #173F4F;
+    --dw-teal-dark: #0F2B36;
+    --dw-gold: #C88D28;
+    --dw-gold-light: #E8B84B;
+    --dw-forest: #3E7B58;
+    --dw-forest-dark: #2C5A40;
+    --dw-parchment: #F6F2E9;
+    --dw-card: #FFFDF9;
+    --dw-ink: #1E293B;
+    --dw-muted: #5C6B73;
+    --dw-border: #D5CBB8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background-color: var(--dw-parchment);
+    color: var(--dw-ink);
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.45;
+    background-image:
+      radial-gradient(circle at 12% 18%, transparent 0, transparent 48px, rgba(23,63,79,0.05) 49px, transparent 50px),
+      radial-gradient(circle at 12% 18%, transparent 0, transparent 88px, rgba(23,63,79,0.04) 89px, transparent 90px),
+      radial-gradient(circle at 88% 78%, transparent 0, transparent 60px, rgba(62,123,88,0.05) 61px, transparent 62px);
+  }
+  .hidden { display: none !important; }
+  svg { width: 20px; height: 20px; flex-shrink: 0; }
+
+  .student-viewport {
+    height: 100vh; max-height: 100vh; overflow: hidden;
+    display: flex; flex-direction: column; justify-content: space-between;
+    max-width: 960px; margin: 0 auto; padding: 14px 22px;
+  }
+  .poster-header { text-align: center; padding: 2px 0; }
+  .poster-title { font-size: 2rem; font-weight: 900; letter-spacing: 1.5px; line-height: 1.05; color: var(--dw-teal); text-transform: uppercase; }
+  .poster-title span { color: var(--dw-gold); }
+  .poster-sub { font-size: 0.92rem; font-weight: 700; color: var(--dw-teal); margin-top: 2px; }
+  .poster-divider { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 5px auto; max-width: 380px; }
+  .poster-divider::before, .poster-divider::after { content: ""; flex: 1; height: 1.5px; background: var(--dw-gold); }
+  .poster-school { font-size: 1.05rem; font-weight: 800; color: var(--dw-teal); letter-spacing: 0.5px; }
+
+  .card {
+    background: var(--dw-card); border: 2px solid var(--dw-border);
+    border-radius: 16px; padding: 22px;
+    box-shadow: 0 8px 22px rgba(23, 63, 79, 0.08);
+  }
+  .poster-frame-teal { border: 2.5px solid var(--dw-teal); }
+  .login-box { max-width: 470px; width: 100%; margin: auto; padding-top: 16px; }
+  .gold-ribbon {
+    background: linear-gradient(90deg, #D99B26 0%, #E8B446 50%, #D99B26 100%);
+    color: #1A242B; text-align: center; padding: 8px 14px;
+    border-radius: 8px; font-weight: 800; font-size: 0.9rem; border: 1px solid #B87D19;
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px;
+    font-size: 0.76rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;
+    background: var(--dw-teal); color: #FFF;
+  }
+  .badge-green { background: var(--dw-forest); color: #FFF; }
+  .badge-gold { background: #FEF3C7; color: #92400E; border: 1.5px solid var(--dw-gold); }
+  .badge-ocean { background: var(--dw-teal); color: #FFF; font-family: monospace; font-size: 0.88rem; }
+  h1 { font-size: 1.45rem; color: var(--dw-teal); font-weight: 800; }
+  h2 { font-size: 1.3rem; color: var(--dw-teal); font-weight: 800; }
+  h3 { font-size: 1.08rem; color: var(--dw-teal); font-weight: 700; }
+  label { display: block; font-size: 0.84rem; font-weight: 700; color: var(--dw-teal); margin-bottom: 4px; }
+  input[type="text"], input[type="password"], input[type="number"], select, textarea {
+    width: 100%; padding: 10px 13px; border: 2px solid var(--dw-border);
+    border-radius: 10px; font-size: 0.98rem; background: #FFF; color: var(--dw-ink);
+  }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--dw-teal); }
+  .font-mono { font-family: 'Consolas', 'Courier New', monospace; letter-spacing: 1.2px; font-weight: 700; }
+
+  button {
+    cursor: pointer; border: none; border-radius: 11px; padding: 11px 18px;
+    font-size: 0.92rem; font-weight: 800; display: inline-flex; align-items: center;
+    justify-content: center; gap: 7px; transition: all 0.15s ease;
+  }
+  button:hover { transform: translateY(-1px); filter: brightness(1.05); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+  .btn-primary { background: var(--dw-teal); color: #FFF; border-bottom: 3px solid var(--dw-teal-dark); }
+  .btn-success { background: var(--dw-forest); color: #FFF; border-bottom: 3px solid var(--dw-forest-dark); }
+  .btn-amber { background: linear-gradient(180deg, #EAB64D 0%, #D4962A 100%); color: #1A242B; border-bottom: 3px solid #A87216; }
+  .btn-outline { background: #FFFDF9; color: var(--dw-teal); border: 2px solid var(--dw-teal); }
+  .btn-danger { background: #FEF2F2; color: #B91C1C; border: 2px solid #FCA5A5; }
+  .btn-link { background: transparent; color: var(--dw-muted); text-decoration: underline; padding: 4px 8px; font-size: 0.85rem; }
+  .w-full { width: 100%; }
+
+  .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .progress-wrap { flex: 1; background: #E4DEC9; height: 12px; border-radius: 999px; overflow: hidden; border: 1.5px solid var(--dw-teal); }
+  .progress-fill { background: linear-gradient(90deg, var(--dw-forest), var(--dw-gold)); height: 100%; transition: width 0.3s; }
+
+  .quiz-body { flex: 1; margin: 12px 0; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; border: 2.5px solid var(--dw-teal); }
+  .mc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+  .mc-option { text-align: left; justify-content: flex-start; padding: 14px 16px; background: #FFFDF9; border: 2px solid var(--dw-border); border-bottom: 3px solid #C5B9A2; color: var(--dw-ink); font-size: 0.98rem; font-weight: 600; }
+  .mc-option.selected { border-color: var(--dw-forest); border-bottom-color: var(--dw-forest-dark); background: #ECFDF5; color: var(--dw-teal-dark); }
+  .mc-letter { width: 30px; height: 30px; border-radius: 999px; background: #EFECE2; color: var(--dw-teal); display: inline-flex; align-items: center; justify-content: center; font-weight: 900; border: 1.5px solid var(--dw-border); }
+  .mc-option.selected .mc-letter { background: var(--dw-forest); color: #FFF; border-color: var(--dw-forest); }
+
+  .review-scroll { flex: 1; overflow-y: auto; margin: 12px 0; padding-right: 6px; display: flex; flex-direction: column; gap: 10px; }
+  .review-item { background: #FFFDF9; border: 2px solid var(--dw-border); border-radius: 12px; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+  .review-item.open-q { border-color: var(--dw-gold); background: #FFFBEB; }
+
+  .modal-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(15, 43, 54, 0.76); display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .admin-wrap { max-width: 1140px; margin: 0 auto; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+  .admin-header { background: var(--dw-teal); color: #FFF; border-radius: 16px; padding: 16px 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 4px solid var(--dw-gold); }
+  .tab-bar { display: flex; gap: 8px; flex-wrap: wrap; border-bottom: 2px solid var(--dw-border); padding-bottom: 10px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  th, td { padding: 9px 11px; border-bottom: 1px solid var(--dw-border); text-align: left; }
+  th { background: #EFECE2; font-weight: 800; color: var(--dw-teal); }
+  .space-y > * + * { margin-top: 12px; }
+  .flex-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .error-box { background: #FEF2F2; color: #B91C1C; border: 1.5px solid #FCA5A5; padding: 10px 14px; border-radius: 10px; font-size: 0.9rem; font-weight: 600; }
+
+  #print-area { display: none; }
+  @media print {
+    @page { size: A4 portrait; margin: 10mm; }
+    body { background: #FFF !important; background-image: none !important; }
+    #app-ui { display: none !important; }
+    #print-area { display: block !important; }
+    .no-break { page-break-inside: avoid; break-inside: avoid; }
+    body.printing-certificates @page { size: A4 portrait; margin: 0; }
+    .cert-page { width: 210mm; height: 296mm; position: relative; box-sizing: border-box; overflow: hidden; page-break-after: always; }
+    .cert-page:last-child { page-break-after: auto; }
+  }
+  .cert-classic { background: #FDFBF7; border: 14px double #C59B27; font-family: Georgia, serif; }
+  .cert-modern { background: #FFF; border-left: 24px solid #173F4F; border-right: 8px solid #3E7B58; }
+  .cert-dynamic { background: linear-gradient(135deg, #F0F7FF 0%, #FFF 50%, #F0FDF4 100%); border: 12px solid #173F4F; outline: 4px solid #3E7B58; outline-offset: -18px; }
+  .pass-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; }
+</style>
+</head>
+<body>
+<div id="print-area"></div>
+<div id="app-ui">
+  <!-- VIEW 1: SCHÜLER-LOGIN -->
+  <div id="view-student-login" class="student-viewport">
+    <header class="poster-header">
+      <div class="poster-title">DIERCKE <span>WISSEN</span></div>
+      <div class="poster-sub">Deutschlands größter Geographie-Wettbewerb</div>
+      <div class="poster-divider">
+        <svg style="width:18px;height:18px;color:var(--dw-gold);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+      </div>
+      <div class="poster-school">Gymnasium Haren</div>
+    </header>
+
+    <main class="card poster-frame-teal login-box space-y">
+      <div style="text-align:center;margin-bottom:-4px;">
+        <svg style="width:170px;height:76px;" viewBox="0 0 220 100" fill="none">
+          <g transform="translate(48,42)" stroke="#C88D28" stroke-width="1.5">
+            <circle cx="0" cy="0" r="22" stroke-opacity="0.5"/>
+            <polygon points="0,-28 4,-4 28,0 4,4 0,28 -4,4 -28,0 -4,-4" fill="#E8B84B" fill-opacity="0.35"/>
+          </g>
+          <polygon points="22,88 52,48 82,88" fill="#498A63"/>
+          <polygon points="138,88 170,44 202,88" fill="#3E7B58"/>
+          <polygon points="162,88 186,58 210,88" fill="#5B9A74"/>
+          <circle cx="110" cy="50" r="36" fill="#4A89A8" stroke="#173F4F" stroke-width="2.5"/>
+          <path d="M92,28 Q106,34 102,48 Q95,58 108,68 Q116,74 112,84 A36,36 0 0,1 84,36 Z" fill="#63A375"/>
+          <path d="M118,22 Q132,30 128,46 Q122,56 135,62 A36,36 0 0,0 118,22 Z" fill="#63A375"/>
+        </svg>
+      </div>
+      <div class="gold-ribbon">Zeig, was du drauf hast! • Teilnehmer-Anmeldung</div>
+      <form onsubmit="handleStudentLogin(event)" class="space-y">
+        <div>
+          <label>Teilnehmer-Alias (vom Expeditions-Pass)</label>
+          <input type="text" id="input-alias" required placeholder="z. B. 7B-01-K49" autocomplete="off" class="font-mono" style="text-transform:uppercase;">
+        </div>
+        <div>
+          <label>Passwort / PIN</label>
+          <input type="text" id="input-pin" required placeholder="z. B. X8M-92" autocomplete="off" class="font-mono" style="text-transform:uppercase;">
+        </div>
+        <div id="login-error" class="hidden error-box"></div>
+        <button type="submit" class="btn-success w-full" style="font-size:1.05rem;padding:13px;">Wettbewerb starten →</button>
+      </form>
+    </main>
+
+    <footer class="top-bar" style="font-size:0.8rem;color:var(--dw-muted);">
+      <span>Gymnasium Haren • Fachbereich Erdkunde</span>
+      <button type="button" onclick="openAdminModal()" class="btn-link">Lehrkraft-Login</button>
+    </footer>
+  </div>
+
+  <!-- MODAL: KURZANLEITUNG -->
+  <div id="modal-instructions" class="hidden modal-backdrop">
+    <div class="card poster-frame-teal" style="max-width:560px;width:100%;">
+      <div class="poster-header" style="margin-bottom:10px;">
+        <div class="poster-title" style="font-size:1.45rem;">DIERCKE <span>WISSEN</span></div>
+        <div class="poster-school" style="font-size:0.9rem;">Spielregeln & Hinweise zum Ablauf</div>
+      </div>
+      <div class="space-y" style="font-size:0.95rem;">
+        <p><strong>1. Einzelne Aufgaben:</strong> Jede Frage erscheint übersichtlich auf einer Seite.</p>
+        <p><strong>2. Zurück & Überspringen:</strong> Du kannst jederzeit zurückblättern oder Fragen vorerst überspringen.</p>
+        <p><strong>3. Gesamtübersicht am Ende:</strong> Nach der letzten Frage prüfst du alle Antworten und kannst Fehler korrigieren.</p>
+        <p><strong>4. Verbindliche Abgabe:</strong> Erst mit Klick auf <em>„Test verbindlich abgeben“</em> wird dein Bogen gewertet.</p>
+        <div style="text-align:right;padding-top:10px;">
+          <button type="button" onclick="closeInstructions()" class="btn-success">✓ Verstanden & Aufgabe 1 öffnen</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 2: SCHÜLER-TEST (100vh) -->
+  <div id="view-student-quiz" class="hidden student-viewport">
+    <div>
+      <div class="top-bar" style="margin-bottom:8px;">
+        <div style="font-weight:900;font-size:1.15rem;color:var(--dw-teal);">
+          DIERCKE <span style="color:var(--dw-gold);">WISSEN</span> <span style="font-size:0.85rem;font-weight:700;color:var(--dw-muted);">• Gymnasium Haren</span>
+        </div>
+        <div class="flex-row">
+          <span id="quiz-alias-badge" class="badge badge-ocean"></span>
+          <span id="student-timer-badge" class="badge hidden"></span>
+          <button type="button" onclick="showReviewScreen()" class="btn-outline" style="padding:6px 12px;font-size:0.82rem;">Gesamtübersicht</button>
+        </div>
+      </div>
+      <div class="top-bar">
+        <strong id="quiz-progress-text" style="color:var(--dw-teal);font-size:0.9rem;white-space:nowrap;">Frage 1</strong>
+        <div class="progress-wrap"><div id="quiz-progress-bar" class="progress-fill" style="width:10%;"></div></div>
+      </div>
+    </div>
+
+    <div class="card quiz-body">
+      <div class="top-bar" style="align-items:flex-start;">
+        <div>
+          <span id="q-type-label" class="badge badge-green">Multiple Choice</span>
+          <h2 id="q-text" style="margin-top:10px;font-size:1.3rem;">Fragetext</h2>
+        </div>
+        <span id="q-points-badge" class="badge badge-gold">1 Punkt</span>
+      </div>
+      <div id="q-image-container" class="hidden" style="text-align:center;margin:6px 0;">
+        <img id="q-image" src="" alt="Kartenmaterial" style="max-height:175px;border-radius:12px;border:2px solid var(--dw-teal);">
+      </div>
+      <div id="q-options-container"></div>
+    </div>
+
+    <div class="top-bar">
+      <button type="button" id="btn-prev" onclick="prevQuestion()" class="btn-outline">← Zurück</button>
+      <div class="flex-row">
+        <button type="button" id="btn-skip" onclick="skipQuestion()" class="btn-amber">Überspringen</button>
+        <button type="button" id="btn-next" onclick="nextQuestion()" class="btn-primary">Weiter →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 3: EDITIERBARER GESAMTÜBERBLICK -->
+  <div id="view-student-review" class="hidden student-viewport">
+    <div class="admin-header">
+      <div>
+        <h2 style="color:#FFF;margin:0;">Gesamtübersicht & Gegenlese</h2>
+        <div style="font-size:0.85rem;opacity:0.9;">Klicke auf eine Aufgabe, um deine Antwort zu korrigieren.</div>
+      </div>
+      <span id="review-summary-badge" class="badge badge-gold"></span>
+    </div>
+    <div id="review-list" class="review-scroll"></div>
+    <div class="card top-bar" style="padding:14px 20px;">
+      <button type="button" onclick="returnToQuizFromReview(0)" class="btn-outline">← Zurück zu den Aufgaben</button>
+      <button type="button" onclick="submitStudentTest()" class="btn-success" style="font-size:1.05rem;padding:13px 22px;">✓ Test verbindlich abgeben</button>
+    </div>
+  </div>
+
+  <!-- VIEW 4: ABGABE-BESTÄTIGUNG -->
+  <div id="view-student-done" class="hidden student-viewport">
+    <div id="student-done-card" class="card poster-frame-teal login-box space-y" style="text-align:center;">
+      <span class="badge badge-green">Abgabe erfolgreich</span>
+      <h2>Vielen Dank für deine Teilnahme!</h2>
+      <p style="color:var(--dw-muted);">Dein Wettbewerbsbogen wurde gespeichert, dein Abgabe-Beleg heruntergeladen und dein Code geschlossen.</p>
+      <button type="button" onclick="logoutStudent()" class="btn-primary w-full">Zurück zur Startseite</button>
+    </div>
+  </div>
+  <!-- MODAL: LEHRKRAFT / ADMIN LOGIN -->
+  <div id="modal-admin-login" class="hidden modal-backdrop">
+    <div class="card poster-frame-teal" style="max-width:430px;width:100%;">
+      <h3>Lehrkraft- & Admin-Anmeldung</h3>
+      <p style="font-size:0.82rem;color:var(--dw-muted);margin:4px 0 12px;">Standard: Kürzel <strong>LEHRKRAFT</strong> (<code>erdkunde2026</code>) oder <strong>ADMIN</strong> (<code>admin2026</code>).</p>
+      <form onsubmit="handleAdminLogin(event)" class="space-y">
+        <div>
+          <label>Lehrkraft-Kürzel (oder ADMIN)</label>
+          <input type="text" id="admin-user-code" value="LEHRKRAFT" required style="text-transform:uppercase;">
+        </div>
+        <div>
+          <label>Passwort</label>
+          <input type="password" id="admin-password-input" required placeholder="Passwort eingeben">
+        </div>
+        <div>
+          <label>Datenbank-Datei (.json)</label>
+          <select id="db-open-mode">
+            <option value="connect">Bestehende .json-Datei öffnen & direkt überschreiben</option>
+            <option value="new">Neue leere Datenbank-Datei anlegen</option>
+            <option value="browser">Nur lokalen Browser-Speicher nutzen</option>
+          </select>
+        </div>
+        <div id="admin-login-error" class="hidden error-box">Ungültiges Kürzel oder falsches Passwort!</div>
+        <div class="flex-row" style="justify-content:flex-end;">
+          <button type="button" onclick="closeAdminModal()" class="btn-outline">Abbrechen</button>
+          <button type="submit" class="btn-primary">Anmelden</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- VIEW 5: ADMIN-DASHBOARD -->
+  <div id="view-admin" class="hidden admin-wrap">
+    <div class="admin-header">
+      <div>
+        <h1 style="color:#FFF;">DIERCKE WISSEN • Verwaltung <span id="role-badge-pill" class="badge badge-gold" style="margin-left:8px;"></span></h1>
+        <div style="font-size:0.85rem;opacity:0.85;">Gymnasium Haren • Kataloge, Klassen, Auswertung & Urkunden</div>
+      </div>
+      <div class="flex-row">
+        <button type="button" onclick="exportMasterDataOnly()" class="btn-success" style="padding:8px 12px;font-size:0.82rem;">Stammdaten sichern</button>
+        <button type="button" onclick="exportFullBackup()" class="btn-outline" style="padding:8px 12px;font-size:0.82rem;">Komplett-Backup</button>
+        <label class="btn-outline" style="padding:8px 12px;font-size:0.82rem;margin:0;cursor:pointer;">
+          Import <input type="file" accept=".json" onchange="importFullBackup(event)" class="hidden">
+        </label>
+        <button type="button" onclick="changeOwnPassword()" class="btn-outline" style="padding:8px 12px;font-size:0.82rem;">Passwort</button>
+        <button type="button" onclick="exitAdmin()" class="btn-amber" style="padding:8px 12px;font-size:0.82rem;">Schüler-Ansicht</button>
+      </div>
+    </div>
+
+    <!-- SUPER-ADMIN LEISTE -->
+    <div id="super-admin-bar" class="hidden card flex-row" style="background:#FEF2F2;border-color:#FCA5A5;justify-content:space-between;">
+      <div><strong style="color:#991B1B;">Administrator-Bereich:</strong> <span style="font-size:0.85rem;color:#7F1D1D;">Konten & Schuljahres-Archiv</span></div>
+      <div class="flex-row">
+        <button type="button" onclick="openUserManager()" class="btn-primary" style="padding:7px 12px;font-size:0.82rem;">Lehrkraft-Konten verwalten</button>
+        <button type="button" onclick="resetOnlySubmissionsKeepMaster()" class="btn-amber" style="padding:7px 12px;font-size:0.82rem;">Neuer Durchgang (Ergebnisse leeren)</button>
+      </div>
+    </div>
+
+    <div class="tab-bar">
+      <button type="button" onclick="switchAdminTab('tab-quiz')" id="nav-tab-quiz" class="admin-tab btn-primary">1. Fragenkataloge</button>
+      <button type="button" onclick="switchAdminTab('tab-tokens')" id="nav-tab-tokens" class="admin-tab btn-outline">2. Klassen & Zugänge</button>
+      <button type="button" onclick="switchAdminTab('tab-results')" id="nav-tab-results" class="admin-tab btn-outline">3. Auswertung & Freitext-Check</button>
+      <button type="button" onclick="switchAdminTab('tab-certs')" id="nav-tab-certs" class="admin-tab btn-outline">4. Urkunden & Ehrungsliste</button>
+    </div>
+
+    <!-- TAB 1: KATALOGE -->
+    <div id="tab-quiz" class="admin-panel space-y">
+      <div class="card flex-row" style="background:#EFECE2;">
+        <div style="flex:1;min-width:200px;"><label>Fragenkatalog</label><select id="catalog-select" onchange="switchCatalog(this.value)"></select></div>
+        <div style="width:185px;"><label>Sichtbarkeit</label><select id="catalog-visibility" onchange="updateCatalogMeta()"><option value="private">Privat (Nur ich)</option><option value="shared">Mit Kollegium teilen</option></select></div>
+        <div style="width:195px;"><label>Modus</label><select id="catalog-mode" onchange="updateCatalogMeta()"><option value="competition">Wettbewerb</option><option value="test">Unterricht: Test</option><option value="homework">Unterricht: Hausaufgabe</option></select></div>
+        <div style="width:115px;"><label>Zeit (Min.)</label><input type="number" id="catalog-timer" value="0" min="0" max="180" onchange="updateCatalogMeta()"></div>
+        <div class="flex-row" style="align-self:flex-end;">
+          <button type="button" onclick="createNewCatalog()" class="btn-primary">+ Katalog</button>
+          <button type="button" onclick="deleteCurrentCatalog()" class="btn-danger">Löschen</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card space-y">
+          <h3>Option A: Word-Datei (.docx) hochladen</h3>
+          <p style="font-size:0.82rem;color:var(--muted);">Format: <code>F: Fragetext (2 Punkte)</code>, <code>A) ...</code>, <code>*B) Richtige Lösung</code>, Freitext/Schätzfrage: <code>Lösung: ...</code></p>
+          <input type="file" accept=".docx" onchange="handleDocxUpload(event)">
+        </div>
+        <div class="card space-y">
+          <h3>Option B: Text einfügen (Copy & Paste)</h3>
+          <textarea id="raw-quiz-text" rows="3" placeholder="F: Frage... (2 Punkte)&#10;A) Option 1&#10;*B) Richtige Option"></textarea>
+          <div class="top-bar">
+            <button type="button" onclick="loadDemoQuiz()" class="btn-link">Beispiel laden</button>
+            <button type="button" onclick="parseRawTextToQuiz()" class="btn-success">Text importieren</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card space-y">
+        <div class="top-bar">
+          <h3>Aufgaben (<span id="admin-q-count">0</span>)</h3>
+          <div class="flex-row">
+            <button type="button" onclick="addEmptyQuestion('mc')" class="btn-outline">+ MC</button>
+            <button type="button" onclick="addEmptyQuestion('match')" class="btn-outline">+ Zuordnung</button>
+            <button type="button" onclick="addEmptyQuestion('estimate')" class="btn-outline">+ Freitext / Schätzfrage</button>
+            <button type="button" onclick="clearCurrentCatalogQuestions()" class="btn-danger">Alle Aufgaben löschen</button>
+            <button type="button" onclick="saveQuizState()" class="btn-primary">Speichern</button>
+          </div>
+        </div>
+        <div id="admin-questions-list" class="space-y"></div>
+      </div>
+    </div>
+
+    <!-- TAB 2: KLASSEN & ZUGÄNGE -->
+    <div id="tab-tokens" class="admin-panel hidden space-y">
+      <div class="grid-2">
+        <div class="card flex-row" style="align-items:flex-end;">
+          <div style="width:105px;"><label>Klasse</label><input type="text" id="gen-class" placeholder="7b"></div>
+          <div style="width:105px;"><label>Anzahl</label><input type="number" id="gen-count" value="25" min="1" max="100"></div>
+          <div style="flex:1;min-width:150px;"><label>Katalog</label><select id="gen-catalog-select"></select></div>
+          <button type="button" onclick="generateTokens()" class="btn-primary">Erstellen</button>
+        </div>
+        <div class="card flex-row" style="align-items:flex-end;background:#ECFDF5;">
+          <div style="flex:1;"><label>Bestehende Klasse erweitern</label><select id="extend-class-select"></select></div>
+          <div style="width:95px;"><label>+ Anzahl</label><input type="number" id="extend-class-count" value="1" min="1" max="30"></div>
+          <button type="button" onclick="extendExistingClass()" class="btn-success">+ Ergänzen</button>
+        </div>
+      </div>
+      <div class="card space-y">
+        <div class="top-bar">
+          <h3>Zugänge (<span id="token-total-count">0</span>)</h3>
+          <div class="flex-row">
+            <button type="button" onclick="selectSubmissionFolder()" class="btn-primary">Abgabe-Ordner wählen</button>
+            <span id="folder-status-badge" class="badge badge-gold">Kein Ordner gewählt</span>
+            <button type="button" onclick="printPasses()" class="btn-success">Expeditions-Pässe drucken</button>
+            <button type="button" onclick="printControlList()" class="btn-amber">Fortlaufende Zugangsliste drucken</button>
+            <button type="button" onclick="clearAllTokens()" class="btn-link" style="color:#B91C1C;">Alle löschen</button>
+          </div>
+        </div>
+        <table><thead><tr><th>Nr.</th><th>Klasse</th><th>Alias</th><th>PIN</th><th>Katalog</th><th>Status</th></tr></thead><tbody id="admin-tokens-table"></tbody></table>
+      </div>
+    </div>
+
+    <!-- TAB 3: AUSWERTUNG -->
+    <div id="tab-results" class="admin-panel hidden space-y">
+      <div class="card top-bar">
+        <h3>Ergebnisliste (Güte → Stichfragen 1–3 → Klasse)</h3>
+        <div class="flex-row">
+          <button type="button" onclick="openFreetextReviewModal(false)" class="btn-amber">Freitexte prüfen</button>
+          <button type="button" onclick="importSubmissionsFromFolder()" class="btn-primary">Ordner-Abgaben einlesen (1-Klick)</button>
+          <button type="button" onclick="exportResultsCSV()" class="btn-success">CSV exportieren</button>
+          <button type="button" onclick="clearAllSubmissions()" class="btn-danger">Ergebnisse leeren</button>
+        </div>
+      </div>
+      <div class="card"><table><thead><tr><th>Rang</th><th>Alias</th><th>Klasse</th><th>Punkte & Stichfragen</th><th>Auszeichnung</th><th>Aktion</th></tr></thead><tbody id="admin-results-table"></tbody></table></div>
+    </div>
+
+    <!-- TAB 4: URKUNDEN -->
+    <div id="tab-certs" class="admin-panel hidden grid-2">
+      <div class="card space-y">
+        <h3>1. Urkunden-Design wählen</h3>
+        <select id="cert-design-select" onchange="toggleCustomCertUpload()">
+          <option value="diercke" selected>Design 1: Diercke Wissen • Gymnasium Haren (Plakat-Stil)</option>
+          <option value="classic">Design 2: Klassik & Prestige (Goldrahmen)</option>
+          <option value="modern">Design 3: Modern & Kartografisch</option>
+          <option value="dynamic">Design 4: Farbenfroh & Dynamisch</option>
+          <option value="custom">Eigenes Layout hochladen (Blanko-A4 PNG/JPG)</option>
+        </select>
+        <div id="custom-cert-box" class="hidden space-y">
+          <input type="file" accept="image/*" onchange="handleCustomCertImage(event)">
+          <div class="flex-row">
+            <label>Abstand oben (%): <input type="number" id="custom-cert-top" value="38" style="width:80px;"></label>
+            <label>Farbe: <input type="color" id="custom-cert-color" value="#173F4F"></label>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div><label>Ort & Datum</label><input type="text" id="cert-date-place" value="Haren (Ems), den 09.12.2026"></div>
+          <div><label>Auswahl</label><select id="cert-filter-select"><option value="winners">Nur Sieger*innen</option><option value="all">Alle Teilnehmer*innen</option></select></div>
+        </div>
+      </div>
+      <div class="card space-y">
+        <h3>2. Druckausgabe Siegerehrung</h3>
+        <p style="font-size:0.88rem;color:var(--muted);">Urkunden werden ohne Alias mit Schreiblinie gedruckt. Die Ehrungsliste ordnet Druck-Nr. 1, 2, 3 … den Aliasen zu.</p>
+        <button type="button" onclick="printHonorsList()" class="btn-amber w-full">Schritt A: Ehrungs- & Zuordnungsliste drucken</button>
+        <button type="button" onclick="printCertificates()" class="btn-primary w-full">Schritt B: Fertige Blanko-Urkunden drucken</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: LEHRKRAFT-KONTEN VERWALTEN -->
+<div id="modal-user-manager" class="hidden modal-backdrop">
+  <div class="card poster-frame-teal" style="max-width:620px;width:100%;">
+    <div class="top-bar"><h3>Lehrkraft-Konten verwalten</h3><button type="button" onclick="document.getElementById('modal-user-manager').classList.add('hidden')" class="btn-outline" style="padding:6px 12px;">Schließen</button></div>
+    <div class="flex-row" style="margin:12px 0;align-items:flex-end;">
+      <div style="width:100px;"><label>Kürzel</label><input type="text" id="new-user-code" placeholder="MUE" style="text-transform:uppercase;"></div>
+      <div style="flex:1;"><label>Name</label><input type="text" id="new-user-name" placeholder="Herr Müller"></div>
+      <div style="width:140px;"><label>Passwort</label><input type="text" id="new-user-pw" placeholder="Passwort"></div>
+      <button type="button" onclick="addTeacherAccount()" class="btn-success">+ Anlegen</button>
+    </div>
+    <table><thead><tr><th>Kürzel</th><th>Name</th><th>Rolle</th><th>Aktion</th></tr></thead><tbody id="user-accounts-table"></tbody></table>
+  </div>
+</div>
+
+<!-- MODAL: FREITEXT-PRÜFZENTRALE -->
+<div id="modal-freetext-review" class="hidden modal-backdrop">
+  <div class="card poster-frame-teal" style="max-width:860px;width:100%;max-height:90vh;display:flex;flex-direction:column;">
+    <div class="top-bar"><h3 id="ft-review-subtitle">Freitext-Eingaben prüfen</h3><button type="button" onclick="closeFreetextModal(false)" class="btn-outline" style="padding:6px 12px;">Später</button></div>
+    <div id="ft-review-list" style="flex:1;overflow-y:auto;margin:12px 0;" class="space-y"></div>
+    <div class="top-bar"><span style="font-size:0.82rem;color:var(--muted);">Änderungen aktualisieren sofort die Rangliste.</span><button type="button" onclick="closeFreetextModal(true)" class="btn-success">✓ Prüfung abschließen</button></div>
+  </div>
+</div>
+
+<!-- MODAL: EINZEL-BOGEN PRÜFEN -->
+<div id="modal-grading" class="hidden modal-backdrop">
+  <div class="card poster-frame-teal" style="max-width:760px;width:100%;max-height:88vh;display:flex;flex-direction:column;">
+    <div class="top-bar"><h3 id="grading-title">Bogen prüfen</h3><button type="button" onclick="document.getElementById('modal-grading').classList.add('hidden')" class="btn-outline" style="padding:6px 12px;">Schließen</button></div>
+    <div id="grading-items-list" style="flex:1;overflow-y:auto;margin:12px 0;" class="space-y"></div>
+    <div class="top-bar"><strong id="grading-total-preview" style="color:var(--dw-forest);"></strong><button type="button" onclick="saveManualGrades()" class="btn-primary">Speichern</button></div>
+  </div>
+</div>
+<script>
+const DB_KEY = 'diercke_haren_db_v5';
+const DEFAULT_DB = {
+  users: [
+    { code: 'ADMIN', name: 'Fachobmann / Admin', role: 'admin', pw: 'admin2026' },
+    { code: 'LEHRKRAFT', name: 'Lehrkraft Erdkunde', role: 'teacher', pw: 'erdkunde2026' }
+  ],
+  activeCatalogId: 'cat_default',
+  catalogs: {
+    cat_default: {
+      id: 'cat_default', title: 'Schulwettbewerb (Klasse 7–10)', owner: 'ADMIN',
+      visibility: 'shared', mode: 'competition', timeLimit: 0,
+      questions: [
+        { id: 'q1', type: 'mc', points: 1, text: 'Welcher Fluss fließt durch die Stadt Haren (Ems)?', options: ['Weser', 'Ems', 'Elbe', 'Aller'], correctIndex: 1, correctText: '', image: null },
+        { id: 'q2', type: 'mc', points: 2, text: 'Welche Hauptstadt liegt am nördlichsten?', options: ['Oslo', 'Stockholm', 'Helsinki', 'Reykjavik'], correctIndex: 3, correctText: '', image: null },
+        { id: 'q3', type: 'estimate', points: 3, text: 'Stichfrage 1: Wie lang ist der Fluss Ems insgesamt (in km)?', options: [], correctIndex: 0, correctText: '371', image: null }
+      ]
+    }
+  },
+  tokens: {},
+  submissions: []
+};
+
+let db = JSON.parse(localStorage.getItem(DB_KEY)) || JSON.parse(JSON.stringify(DEFAULT_DB));
+if (!db.users) db.users = JSON.parse(JSON.stringify(DEFAULT_DB.users));
+if (!db.catalogs || !Object.keys(db.catalogs).length) db.catalogs = JSON.parse(JSON.stringify(DEFAULT_DB.catalogs));
+if (!db.catalogs[db.activeCatalogId]) db.activeCatalogId = Object.keys(db.catalogs)[0];
+
+let currentUser = null, dbFileHandle = null, submissionDirHandle = null, currentToken = null, activeQuiz = [];
+let currentQIndex = 0, studentAnswers = [], customCertDataUrl = null, studentTimerInterval = null, ftReviewQueue = [];
+
+async function saveDB() {
+  localStorage.setItem(DB_KEY, JSON.stringify(db));
+  if (dbFileHandle) {
+    try {
+      const w = await dbFileHandle.createWritable();
+      await w.write(JSON.stringify(db, null, 2));
+      await w.close();
+    } catch (e) { console.warn('JSON-Direktschreiben pausiert:', e); }
+  }
+}
+
+function getActiveCatalog() {
+  if (!db.catalogs[db.activeCatalogId]) db.activeCatalogId = Object.keys(db.catalogs)[0];
+  return db.catalogs[db.activeCatalogId];
+}
+
+function getVisibleCatalogIds() {
+  if (!currentUser || currentUser.role === 'admin') return Object.keys(db.catalogs);
+  return Object.keys(db.catalogs).filter(id => db.catalogs[id].owner === currentUser.code || db.catalogs[id].visibility === 'shared');
+}
+
+function showView(id) {
+  ['view-student-login','view-student-quiz','view-student-review','view-student-done','view-admin'].forEach(v => document.getElementById(v).classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+}
+
+function handleStudentLogin(e) {
+  e.preventDefault();
+  const alias = document.getElementById('input-alias').value.trim().toUpperCase();
+  const pin = document.getElementById('input-pin').value.trim().toUpperCase();
+  const err = document.getElementById('login-error');
+  const tok = db.tokens[alias];
+  if (!tok || tok.pin !== pin) { err.textContent = 'Alias oder PIN ungültig!'; err.classList.remove('hidden'); return; }
+  if (tok.used) { err.textContent = 'Dieser Code wurde bereits eingelöst.'; err.classList.remove('hidden'); return; }
+  err.classList.add('hidden');
+  currentToken = tok;
+  const cat = db.catalogs[tok.catalogId] || getActiveCatalog();
+  activeQuiz = JSON.parse(JSON.stringify(cat.questions || []));
+  if (!activeQuiz.length) { err.textContent = 'Dieser Fragenkatalog enthält noch keine Aufgaben.'; err.classList.remove('hidden'); return; }
+  currentQIndex = 0;
+  studentAnswers = activeQuiz.map(() => ({ value: null, status: 'unanswered' }));
+  document.getElementById('quiz-alias-badge').textContent = `${tok.alias} • Kl. ${tok.className}`;
+  startStudentTimer(cat.timeLimit || 0);
+  showView('view-student-quiz');
+  renderCurrentQuestion();
+  document.getElementById('modal-instructions').classList.remove('hidden');
+}
+
+function closeInstructions() { document.getElementById('modal-instructions').classList.add('hidden'); }
+
+function startStudentTimer(minutes) {
+  clearInterval(studentTimerInterval);
+  const badge = document.getElementById('student-timer-badge');
+  if (!minutes || minutes <= 0) { badge.classList.add('hidden'); return; }
+  let sec = minutes * 60;
+  badge.classList.remove('hidden');
+  const tick = () => {
+    const m = Math.floor(sec / 60), s = sec % 60;
+    badge.textContent = `Restzeit: ${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    if (sec <= 0) { clearInterval(studentTimerInterval); alert('Zeit abgelaufen! Dein Test wird jetzt abgegeben.'); submitStudentTest(true); }
+    sec--;
+  };
+  tick();
+  studentTimerInterval = setInterval(tick, 1000);
+}
+function renderCurrentQuestion() {
+  const q = activeQuiz[currentQIndex];
+  const total = activeQuiz.length;
+  document.getElementById('quiz-progress-text').textContent = `Frage ${currentQIndex + 1} von ${total}`;
+  document.getElementById('quiz-progress-bar').style.width = `${((currentQIndex + 1) / total) * 100}%`;
+  document.getElementById('q-type-label').textContent = q.type === 'mc' ? 'Multiple Choice' : 'Schätzfrage / Freitext';
+  document.getElementById('q-points-badge').textContent = `${q.points || 1} ${(q.points || 1) === 1 ? 'Punkt' : 'Punkte'}`;
+  document.getElementById('q-text').textContent = q.text;
+
+  const imgBox = document.getElementById('q-image-container');
+  if (q.image) { document.getElementById('q-image').src = q.image; imgBox.classList.remove('hidden'); }
+  else { imgBox.classList.add('hidden'); }
+
+  const optBox = document.getElementById('q-options-container');
+  optBox.innerHTML = '';
+  const curVal = studentAnswers[currentQIndex].value;
+
+  if (q.type === 'mc') {
+    const grid = document.createElement('div');
+    grid.className = 'mc-grid';
+    ['A', 'B', 'C', 'D'].forEach((letChar, idx) => {
+      if (!q.options[idx]) return;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `mc-option ${curVal === idx ? 'selected' : ''}`;
+      btn.innerHTML = `<span class="mc-letter">${letChar}</span><span>${q.options[idx]}</span>`;
+      btn.onclick = () => {
+        studentAnswers[currentQIndex] = { value: idx, status: 'answered' };
+        renderCurrentQuestion();
+      };
+      grid.appendChild(btn);
+    });
+    optBox.appendChild(grid);
+  } else if (q.type === 'match') {
+    const pairs = q.pairs || [];
+    const choices = [...new Set(pairs.map(p => p.right).filter(Boolean))];
+    const selMap = (curVal && typeof curVal === 'object') ? curVal : {};
+    const wrap = document.createElement('div');
+    wrap.className = 'space-y';
+    wrap.style.marginTop = '8px';
+
+    pairs.forEach((pair, pIdx) => {
+      const row = document.createElement('div');
+      row.className = 'flex-row';
+      row.style.cssText = 'justify-content:space-between;background:#FFFDF9;border:2px solid var(--dw-border);border-radius:10px;padding:10px 14px;';
+
+      const leftLbl = document.createElement('strong');
+      leftLbl.style.flex = '1';
+      leftLbl.textContent = pair.left;
+
+      const sel = document.createElement('select');
+      sel.style.cssText = 'width:auto;min-width:210px;font-weight:700;';
+      sel.innerHTML = `<option value="">— Bitte wählen —</option>` +
+        choices.map(ch => `<option value="${ch}" ${selMap[pIdx] === ch ? 'selected' : ''}>${ch}</option>`).join('');
+
+      sel.onchange = (ev) => {
+        const updated = { ...(studentAnswers[currentQIndex].value || {}) };
+        updated[pIdx] = ev.target.value;
+        const anyFilled = Object.values(updated).some(v => v && v.trim() !== '');
+        studentAnswers[currentQIndex] = { value: updated, status: anyFilled ? 'answered' : 'unanswered' };
+      };
+
+      row.appendChild(leftLbl);
+      row.appendChild(sel);
+      wrap.appendChild(row);
+    });
+    optBox.appendChild(wrap);
+  } else {
+    const inp = document.createElement('input');
+    inp.type = 'text';
+    inp.placeholder = 'Deine Antwort oder Zahl hier eingeben...';
+    inp.style.fontSize = '1.1rem';
+    inp.style.padding = '14px';
+    inp.value = curVal || '';
+    inp.oninput = (ev) => {
+      const v = ev.target.value;
+      studentAnswers[currentQIndex] = { value: v, status: v.trim() ? 'answered' : 'unanswered' };
+    };
+    optBox.appendChild(inp);
+  }
+  document.getElementById('btn-prev').disabled = currentQIndex === 0;
+  document.getElementById('btn-next').textContent = currentQIndex === total - 1 ? 'Zur Gesamtübersicht →' : 'Weiter →';
+}
+
+function prevQuestion() { if (currentQIndex > 0) { currentQIndex--; renderCurrentQuestion(); } }
+function skipQuestion() { if (studentAnswers[currentQIndex].status === 'unanswered') studentAnswers[currentQIndex].status = 'skipped'; nextQuestion(); }
+function nextQuestion() { if (currentQIndex < activeQuiz.length - 1) { currentQIndex++; renderCurrentQuestion(); } else { showReviewScreen(); } }
+
+function showReviewScreen() {
+  showView('view-student-review');
+  const list = document.getElementById('review-list');
+  list.innerHTML = '';
+  let answeredCount = 0;
+
+  activeQuiz.forEach((q, idx) => {
+    const ans = studentAnswers[idx];
+    const isMatch = q.type === 'match';
+    const pairs = q.pairs || [];
+    const hasAns = isMatch
+      ? (ans.value && pairs.some((_, pi) => ans.value[pi]))
+      : (ans.value !== null && String(ans.value).trim() !== '');
+    if (hasAns) answeredCount++;
+
+    let displayAns = 'Noch offen (anklicken)';
+    if (hasAns) {
+      if (q.type === 'mc') {
+        displayAns = `${['A', 'B', 'C', 'D'][ans.value]}) ${q.options[ans.value]}`;
+      } else if (isMatch) {
+        displayAns = pairs.map((p, pi) => `${p.left} → ${ans.value[pi] || '?'}`).join(' | ');
+      } else {
+        displayAns = ans.value;
+      }
+    }
+
+    const row = document.createElement('div');
+    row.className = `review-item ${hasAns ? '' : 'open-q'}`;
+    row.onclick = () => returnToQuizFromReview(idx);
+    row.innerHTML = `
+      <div>
+        <strong>Frage ${idx + 1}:</strong> ${q.text}
+        <div style="font-size:0.85rem;color:${hasAns ? 'var(--dw-forest)' : '#B45309'};margin-top:3px;">
+          Antwort: <strong>${displayAns}</strong>
+        </div>
+      </div>
+      <span class="badge ${hasAns ? 'badge-green' : 'badge-gold'}">${hasAns ? 'Beantwortet' : 'Offen'}</span>
+    `;
+    list.appendChild(row);
+  });
+
+  document.getElementById('review-summary-badge').textContent = `${answeredCount} von ${activeQuiz.length} beantwortet`;
+}
+
+function returnToQuizFromReview(idx) { currentQIndex = idx; showView('view-student-quiz'); renderCurrentQuestion(); }
+
+function downloadSubmissionReceipt(sub) {
+  const c = document.createElement('canvas'); c.width = 760; c.height = 380;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#F6F2E9'; ctx.fillRect(0, 0, 760, 380);
+  ctx.strokeStyle = '#173F4F'; ctx.lineWidth = 8; ctx.strokeRect(14, 14, 732, 352);
+  ctx.fillStyle = '#173F4F'; ctx.font = 'bold 30px Segoe UI, sans-serif';
+  ctx.fillText('DIERCKE WISSEN • GYMNASIUM HAREN', 42, 66);
+  ctx.fillStyle = '#C88D28'; ctx.font = 'bold 20px Segoe UI, sans-serif';
+  ctx.fillText('OFFIZIELLER ABGABE-BELEG (BITTE AUFBEWAHREN)', 42, 102);
+  ctx.fillStyle = '#1E293B'; ctx.font = '20px Consolas, monospace';
+  ctx.fillText(`Teilnehmer-Alias : ${sub.alias}`, 42, 160);
+  ctx.fillText(`Klasse / Kurs    : ${sub.className}`, 42, 196);
+  ctx.fillText(`Abgabe-Zeitpunkt : ${sub.timestamp}`, 42, 232);
+  ctx.fillText(`Beantwortet      : ${sub.answeredCount} von ${sub.totalQuestions} Aufgaben`, 42, 268);
+  ctx.fillStyle = '#3E7B58'; ctx.font = 'bold 17px Segoe UI, sans-serif';
+  ctx.fillText('Status: Erfolgreich im Wettbewerbs-System hinterlegt.', 42, 326);
+  const a = document.createElement('a');
+  a.download = `Abgabebeleg_${sub.alias}.png`;
+  a.href = c.toDataURL('image/png');
+  a.click();
+}
+
+async function saveSingleSubmissionJson(sub) {
+  const fileName = `${sub.alias}.json`;
+  const jsonText = JSON.stringify(sub, null, 2);
+
+  if (submissionDirHandle) {
+    try {
+      const fileHandle = await submissionDirHandle.getFileHandle(fileName, { create: true });
+      const writable = await fileHandle.createWritable();
+      await writable.write(jsonText);
+      await writable.close();
+      return;
+    } catch (err) {
+      console.warn('Direktspeichern in Ordner fehlgeschlagen, nutze Download:', err);
+    }
+  }
+
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([jsonText], { type: 'application/json' }));
+  a.download = fileName;
+  a.click();
+}
+
+async function submitStudentTest(forceAuto = false) {
+  if (!forceAuto && !confirm('Möchtest du deinen Wettbewerbsbogen jetzt verbindlich abgeben?')) return;
+  clearInterval(studentTimerInterval);
+
+  let autoScore = 0;
+  let answeredCount = 0;
+  const details = activeQuiz.map((q, idx) => {
+    const val = studentAnswers[idx].value;
+    const isMatch = q.type === 'match';
+    const pairs = q.pairs || [];
+    const hasAns = isMatch
+      ? (val && pairs.some((_, pi) => val[pi]))
+      : (val !== null && String(val).trim() !== '');
+    if (hasAns) answeredCount++;
+
+    const maxPts = q.points || 1;
+    let pts = 0;
+    let isCorrect = false;
+    let formattedUserVal = val;
+    let formattedCorrectVal = q.type === 'mc' ? q.options[q.correctIndex] : q.correctText;
+
+    if (q.type === 'mc' && val === q.correctIndex) {
+      pts = maxPts;
+      isCorrect = true;
+    } else if (isMatch) {
+      const uMap = (val && typeof val === 'object') ? val : {};
+      let hits = 0;
+      pairs.forEach((p, pi) => {
+        if (uMap[pi] === p.right) hits++;
+      });
+      pts = pairs.length ? Math.round((hits / pairs.length) * maxPts * 10) / 10 : 0;
+      isCorrect = hits === pairs.length && pairs.length > 0;
+      formattedUserVal = pairs.map((p, pi) => `${p.left} → ${uMap[pi] || '—'}`).join('; ');
+      formattedCorrectVal = pairs.map(p => `${p.left} → ${p.right}`).join('; ');
+    } else if (q.type === 'estimate' && hasAns && String(val).trim().toLowerCase() === String(q.correctText).trim().toLowerCase()) {
+      pts = maxPts;
+      isCorrect = true;
+    }
+
+    autoScore += pts;
+
+    return {
+      qId: q.id,
+      qText: q.text,
+      type: q.type,
+      userVal: formattedUserVal,
+      correctVal: formattedCorrectVal,
+      points: pts,
+      maxPoints: maxPts,
+      isCorrect
+    };
+  });
+
+  const sub = {
+    alias: currentToken.alias,
+    className: currentToken.className,
+    catalogId: currentToken.catalogId || db.activeCatalogId,
+    timestamp: new Date().toLocaleString('de-DE'),
+    totalScore: Math.round(autoScore * 10) / 10,
+    maxScore: activeQuiz.reduce((s, q) => s + (q.points || 1), 0),
+    answeredCount,
+    totalQuestions: activeQuiz.length,
+    details
+  };
+
+  db.submissions.push(sub);
+  db.tokens[currentToken.alias].used = true;
+  await saveDB();
+  await saveSingleSubmissionJson(sub);
+  downloadSubmissionReceipt(sub);
+
+  alert(`Vielen Dank, ${sub.alias}!\n\nDein Bogen wurde gespeichert und dein Abgabe-Beleg heruntergeladen.\nDu wirst jetzt automatisch abgemeldet.`);
+  logoutStudent();
+}
+
+function logoutStudent() { currentToken = null; document.getElementById('input-alias').value = ''; document.getElementById('input-pin').value = ''; showView('view-student-login'); }
+</script>
+<script>
+function openAdminModal() { document.getElementById('admin-login-error').classList.add('hidden'); document.getElementById('modal-admin-login').classList.remove('hidden'); }
+function closeAdminModal() { document.getElementById('modal-admin-login').classList.add('hidden'); }
+
+async function handleAdminLogin(e) {
+  e.preventDefault();
+  const code = document.getElementById('admin-user-code').value.trim().toUpperCase();
+  const pw = document.getElementById('admin-password-input').value;
+  const user = db.users.find(u => u.code === code && u.pw === pw);
+  if (!user) { document.getElementById('admin-login-error').classList.remove('hidden'); return; }
+  currentUser = user;
+  const mode = document.getElementById('db-open-mode').value;
+  if (mode === 'connect' && window.showOpenFilePicker) {
+    try {
+      const [h] = await window.showOpenFilePicker({ types: [{ description: 'JSON Datenbank', accept: { 'application/json': ['.json'] } }] });
+      dbFileHandle = h;
+      const loaded = JSON.parse(await (await h.getFile()).text());
+      if (loaded && loaded.catalogs) { db = loaded; localStorage.setItem(DB_KEY, JSON.stringify(db)); }
+    } catch (err) {}
+  } else if (mode === 'new' && window.showSaveFilePicker) {
+    try {
+      dbFileHandle = await window.showSaveFilePicker({ suggestedName: 'diercke-haren-datenbank.json', types: [{ description: 'JSON Datenbank', accept: { 'application/json': ['.json'] } }] });
+      await saveDB();
+    } catch (err) {}
+  }
+  closeAdminModal(); showView('view-admin');
+  document.getElementById('role-badge-pill').textContent = `${user.code} (${user.role === 'admin' ? 'Admin' : 'Lehrkraft'})`;
+  document.getElementById('super-admin-bar').classList.toggle('hidden', user.role !== 'admin');
+  renderAdminAll();
+}
+
+async function exitAdmin() {
+  await saveDB();
+  currentUser = null;
+  showView('view-student-login');
+}
+
+window.addEventListener('storage', (e) => {
+  if (e.key === DB_KEY && e.newValue) {
+    db = JSON.parse(e.newValue);
+    if (!document.getElementById('view-admin').classList.contains('hidden')) {
+      renderResultsTable();
+      renderTokensTable();
+    }
+  }
+});
+function openUserManager() { renderUserAccounts(); document.getElementById('modal-user-manager').classList.remove('hidden'); }
+function addTeacherAccount() {
+  const code = document.getElementById('new-user-code').value.trim().toUpperCase(), name = document.getElementById('new-user-name').value.trim(), pw = document.getElementById('new-user-pw').value.trim();
+  if (!code || !name || !pw) return alert('Bitte Kürzel, Name und Passwort ausfüllen.');
+  if (db.users.some(u => u.code === code)) return alert('Kürzel existiert schon.');
+  db.users.push({ code, name, role: 'teacher', pw }); saveDB(); renderUserAccounts();
+}
+function deleteTeacherAccount(code) { if (code === 'ADMIN') return; db.users = db.users.filter(u => u.code !== code); saveDB(); renderUserAccounts(); }
+function renderUserAccounts() {
+  document.getElementById('user-accounts-table').innerHTML = db.users.map(u => `<tr><td><strong>${u.code}</strong></td><td>${u.name}</td><td>${u.role}</td><td>${u.code !== 'ADMIN' ? `<button type="button" onclick="deleteTeacherAccount('${u.code}')" class="btn-danger" style="padding:4px 8px;font-size:0.75rem;">Löschen</button>` : '—'}</td></tr>`).join('');
+}
+
+function switchAdminTab(tabId) {
+  document.querySelectorAll('.admin-panel').forEach(p => p.classList.add('hidden'));
+  document.querySelectorAll('.admin-tab').forEach(b => { b.classList.remove('btn-primary'); b.classList.add('btn-outline'); });
+  document.getElementById(tabId).classList.remove('hidden');
+  document.getElementById('nav-' + tabId).classList.remove('btn-outline'); document.getElementById('nav-' + tabId).classList.add('btn-primary');
+  if (tabId === 'tab-results') renderResultsTable();
+  if (tabId === 'tab-tokens') renderTokensTable();
+}
+
+function renderAdminAll() { renderCatalogControls(); renderAdminQuestions(); renderTokensTable(); renderResultsTable(); }
+function renderCatalogControls() {
+  const vis = getVisibleCatalogIds(); if (!vis.includes(db.activeCatalogId) && vis.length) db.activeCatalogId = vis[0];
+  const cat = getActiveCatalog(), sel = document.getElementById('catalog-select');
+  sel.innerHTML = vis.map(id => `<option value="${id}" ${id === cat.id ? 'selected' : ''}>${db.catalogs[id].title} (${db.catalogs[id].questions.length} Fr.)</option>`).join('');
+  document.getElementById('catalog-visibility').value = cat.visibility || 'shared';
+  document.getElementById('catalog-mode').value = cat.mode || 'competition';
+  document.getElementById('catalog-timer').value = cat.timeLimit || 0;
+  ['gen-catalog-select'].forEach(id => { document.getElementById(id).innerHTML = vis.map(cid => `<option value="${cid}">${db.catalogs[cid].title}</option>`).join(''); });
+}
+function switchCatalog(id) { db.activeCatalogId = id; saveDB(); renderCatalogControls(); renderAdminQuestions(); }
+function updateCatalogMeta() {
+  const cat = getActiveCatalog();
+  cat.visibility = document.getElementById('catalog-visibility').value;
+  cat.mode = document.getElementById('catalog-mode').value;
+  cat.timeLimit = parseInt(document.getElementById('catalog-timer').value) || 0;
+  saveDB();
+}
+function createNewCatalog() {
+  const t = prompt('Name des neuen Katalogs (z. B. Klasse 5/6 Test):');
+  if (!t || !t.trim()) return;
+  const id = 'cat_' + Date.now();
+  db.catalogs[id] = { id, title: t.trim(), owner: currentUser.code, visibility: 'private', mode: 'test', timeLimit: 0, questions: [] };
+  db.activeCatalogId = id; saveDB(); renderCatalogControls(); renderAdminQuestions();
+}
+function deleteCurrentCatalog() {
+  if (Object.keys(db.catalogs).length <= 1) return alert('Mindestens ein Katalog muss bleiben.');
+  if (!confirm('Aktuellen Fragenkatalog wirklich löschen?')) return;
+  delete db.catalogs[db.activeCatalogId]; db.activeCatalogId = Object.keys(db.catalogs)[0]; saveDB(); renderCatalogControls(); renderAdminQuestions();
+}
+function clearCurrentCatalogQuestions() {
+  const cat = getActiveCatalog();
+  if (!cat.questions.length || !confirm('Alle Aufgaben in diesem Katalog unwiderruflich löschen?')) return;
+  cat.questions = []; saveDB(); renderAdminQuestions(); renderCatalogControls();
+}
+
+function parseQuizText(raw) {
+  const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const qs = [];
+  let cur = null;
+
+  for (const l of lines) {
+    if (/^F\s*:/i.test(l)) {
+      if (cur) qs.push(cur);
+      const pm = l.match(/\((\d+)\s*Punkte?\)/i);
+      cur = {
+        id: 'q_' + Math.random().toString(36).slice(2, 7),
+        type: 'mc',
+        points: pm ? parseInt(pm[1]) : 1,
+        text: l.replace(/^F\s*:/i, '').replace(/\(\d+\s*Punkte?\)/i, '').trim(),
+        options: [],
+        pairs: [],
+        correctIndex: 0,
+        correctText: '',
+        image: null
+      };
+    } else if (cur && /^L[öo]sung\s*:/i.test(l)) {
+      cur.type = 'estimate';
+      cur.correctText = l.replace(/^L[öo]sung\s*:/i, '').trim();
+    } else if (cur && /^Z\s*:/i.test(l)) {
+      cur.type = 'match';
+      if (!cur.pairs) cur.pairs = [];
+      const parts = l.replace(/^Z\s*:/i, '').split('=');
+      if (parts.length >= 2) {
+        cur.pairs.push({
+          left: parts[0].trim(),
+          right: parts.slice(1).join('=').trim()
+        });
+      }
+    } else if (cur && /^\*?([A-D])\)\s*(.+)/i.test(l)) {
+      const m = l.match(/^(\*?)[A-D]\)\s*(.+)/i);
+      if (m[1] === '*') cur.correctIndex = cur.options.length;
+      cur.options.push(m[2].trim());
+    }
+  }
+
+  if (cur) qs.push(cur);
+  return qs;
+}
+function parseRawTextToQuiz() {
+  const parsed = parseQuizText(document.getElementById('raw-quiz-text').value);
+  if (!parsed.length) return alert('Keine Aufgaben erkannt.');
+  getActiveCatalog().questions.push(...parsed); saveDB(); renderAdminQuestions(); renderCatalogControls();
+}
+async function handleDocxUpload(e) {
+  const f = e.target.files[0]; if (!f || !window.mammoth) return;
+  const r = await mammoth.extractRawText({ arrayBuffer: await f.arrayBuffer() });
+  const parsed = parseQuizText(r.value);
+  if (!parsed.length) return alert('Im Word-Dokument wurden keine F: / A)-Aufgaben gefunden.');
+  getActiveCatalog().questions.push(...parsed); saveDB(); renderAdminQuestions(); renderCatalogControls();
+}
+function loadDemoQuiz() {
+  document.getElementById('raw-quiz-text').value = 'F: Wie heißt der Hauptstadt-Fluss Frankreichs? (1 Punkt)\nA) Rhone\n*B) Seine\nC) Loire\nD) Garonne\nF: Stichfrage 2: Wie viele Einwohner hat Haren (Ems) ungefähr? (2 Punkte)\nLösung: 24000';
+}
+function addEmptyQuestion(type) {
+  getActiveCatalog().questions.push({
+    id: 'q_' + Date.now(),
+    type,
+    points: type === 'match' ? 3 : 1,
+    text: type === 'match' ? 'Ordne die Aussagen bzw. Begriffe richtig zu:' : 'Neue Frage...',
+    options: type === 'mc' ? ['Antwort A', 'Antwort B', 'Antwort C', 'Antwort D'] : [],
+    pairs: type === 'match' ? [{ left: 'a) Aussage 1', right: 'richtig' }, { left: 'b) Aussage 2', right: 'falsch' }] : [],
+    correctIndex: 0,
+    correctText: '',
+    image: null
+  });
+  renderAdminQuestions();
+}
+function attachQuestionImage(idx, ev) {
+  const f = ev.target.files[0]; if (!f) return;
+  const rd = new FileReader(); rd.onload = () => { getActiveCatalog().questions[idx].image = rd.result; saveDB(); renderAdminQuestions(); }; rd.readAsDataURL(f);
+}
+function renderAdminQuestions() {
+  const qs = getActiveCatalog().questions;
+  document.getElementById('admin-q-count').textContent = qs.length;
+  const container = document.getElementById('admin-questions-list');
+  container.innerHTML = '';
+
+  qs.forEach((q, i) => {
+    const card = document.createElement('div');
+    card.className = 'card space-y';
+    card.style.padding = '14px';
+
+    const topBar = document.createElement('div');
+    topBar.className = 'top-bar';
+    topBar.innerHTML = `
+      <strong>Aufgabe ${i + 1} (${q.type.toUpperCase()})</strong>
+      <div class="flex-row">
+        <label style="margin:0;">Pkt:
+          <input type="number" value="${q.points || 1}" min="1" style="width:65px;display:inline;"
+                 onchange="getActiveCatalog().questions[${i}].points = parseInt(this.value) || 1">
+        </label>
+        <button type="button"
+                onclick="getActiveCatalog().questions.splice(${i}, 1); saveDB(); renderAdminQuestions();"
+                class="btn-danger" style="padding:5px 10px;font-size:0.78rem;">Löschen</button>
+      </div>
+    `;
+    card.appendChild(topBar);
+
+    const textInput = document.createElement('input');
+    textInput.type = 'text';
+    textInput.value = q.text || '';
+    textInput.oninput = (e) => { q.text = e.target.value; };
+    card.appendChild(textInput);
+
+    const imgRow = document.createElement('div');
+    imgRow.className = 'flex-row';
+    imgRow.innerHTML = `
+      <label style="margin:0;font-size:0.8rem;">Bild/Karte:
+        <input type="file" accept="image/*" onchange="attachQuestionImage(${i}, event)" style="width:auto;">
+      </label>
+      ${q.image ? `<img src="${q.image}" style="height:44px;border-radius:6px;">` : ''}
+    `;
+    card.appendChild(imgRow);
+
+    if (q.type === 'mc') {
+      const grid = document.createElement('div');
+      grid.className = 'grid-2';
+      [0, 1, 2, 3].forEach(oi => {
+        const row = document.createElement('div');
+        row.className = 'flex-row';
+
+        const radio = document.createElement('input');
+        radio.type = 'radio';
+        radio.name = `corr_${i}`;
+        radio.checked = q.correctIndex === oi;
+        radio.style.width = 'auto';
+        radio.onchange = () => { q.correctIndex = oi; };
+
+        const optInput = document.createElement('input');
+        optInput.type = 'text';
+        optInput.value = q.options[oi] || '';
+        optInput.oninput = (e) => { q.options[oi] = e.target.value; };
+
+        row.appendChild(radio);
+        row.appendChild(optInput);
+        grid.appendChild(row);
+      });
+      card.appendChild(grid);
+    } else if (q.type === 'match') {
+      if (!q.pairs) q.pairs = [];
+      const matchWrap = document.createElement('div');
+      matchWrap.className = 'space-y';
+
+      q.pairs.forEach((pair, pi) => {
+        const pRow = document.createElement('div');
+        pRow.className = 'flex-row';
+
+        const lInp = document.createElement('input');
+        lInp.type = 'text';
+        lInp.placeholder = 'Links (z. B. a) Aussage)';
+        lInp.value = pair.left || '';
+        lInp.style.flex = '1';
+        lInp.oninput = (e) => { pair.left = e.target.value; };
+
+        const arrow = document.createElement('strong');
+        arrow.textContent = '→';
+
+        const rInp = document.createElement('input');
+        rInp.type = 'text';
+        rInp.placeholder = 'Rechts (richtige Zuordnung)';
+        rInp.value = pair.right || '';
+        rInp.style.flex = '1';
+        rInp.oninput = (e) => { pair.right = e.target.value; };
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn-danger';
+        delBtn.textContent = '✕';
+        delBtn.style.padding = '6px 10px';
+        delBtn.onclick = () => { q.pairs.splice(pi, 1); renderAdminQuestions(); };
+
+        pRow.append(lInp, arrow, rInp, delBtn);
+        matchWrap.appendChild(pRow);
+      });
+
+      const addPairBtn = document.createElement('button');
+      addPairBtn.type = 'button';
+      addPairBtn.className = 'btn-outline';
+      addPairBtn.textContent = '+ Zuordnungs-Paar hinzufügen';
+      addPairBtn.style.cssText = 'padding:6px 12px;font-size:0.82rem;';
+      addPairBtn.onclick = () => { q.pairs.push({ left: '', right: '' }); renderAdminQuestions(); };
+
+      matchWrap.appendChild(addPairBtn);
+      card.appendChild(matchWrap);
+    } else {
+      const estWrap = document.createElement('div');
+      const lbl = document.createElement('label');
+      lbl.textContent = 'Musterlösung / Richtwert';
+      const estInput = document.createElement('input');
+      estInput.type = 'text';
+      estInput.value = q.correctText || '';
+      estInput.oninput = (e) => { q.correctText = e.target.value; };
+      estWrap.appendChild(lbl);
+      estWrap.appendChild(estInput);
+      card.appendChild(estWrap);
+    }
+
+    container.appendChild(card);
+  });
+}
+
+function saveQuizState() {
+  saveDB();
+  alert('Katalog gespeichert!');
+}
+  const randPin = () => {
+  const c = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const part1 = Array.from({ length: 3 }, () => c[Math.floor(Math.random() * c.length)]).join('');
+  const part2 = Math.floor(10 + Math.random() * 90);
+  return `${part1}-${part2}`;
+};
+
+function generateTokens() {
+  const cls = document.getElementById('gen-class').value.trim().toUpperCase();
+  const cnt = parseInt(document.getElementById('gen-count').value) || 0;
+  const catId = document.getElementById('gen-catalog-select').value;
+  if (!cls || cnt < 1) return alert('Bitte Klasse und Anzahl angeben.');
+
+  const existing = Object.values(db.tokens).filter(t => t.className === cls).length;
+  for (let i = 1; i <= cnt; i++) {
+    const num = String(existing + i).padStart(2, '0');
+    const alias = `${cls}-${num}-${randPin().slice(0, 3)}`;
+    db.tokens[alias] = {
+      seq: Object.keys(db.tokens).length + 1,
+      alias,
+      pin: randPin(),
+      className: cls,
+      catalogId: catId,
+      used: false
+    };
+  }
+  saveDB();
+  renderTokensTable();
+}
+
+function extendExistingClass() {
+  const cls = document.getElementById('extend-class-select').value;
+  const cnt = parseInt(document.getElementById('extend-class-count').value) || 1;
+  if (!cls) return alert('Keine bestehende Klasse vorhanden.');
+
+  const existing = Object.values(db.tokens).filter(t => t.className === cls).length;
+  const sample = Object.values(db.tokens).find(t => t.className === cls);
+  for (let i = 1; i <= cnt; i++) {
+    const num = String(existing + i).padStart(2, '0');
+    const alias = `${cls}-${num}-${randPin().slice(0, 3)}`;
+    db.tokens[alias] = {
+      seq: Object.keys(db.tokens).length + 1,
+      alias,
+      pin: randPin(),
+      className: cls,
+      catalogId: sample ? sample.catalogId : db.activeCatalogId,
+      used: false
+    };
+  }
+  saveDB();
+  renderTokensTable();
+}
+
+function clearAllTokens() {
+  if (confirm('Alle Zugänge löschen?')) {
+    db.tokens = {};
+    saveDB();
+    renderTokensTable();
+  }
+}
+
+function renderTokensTable() {
+  const list = Object.values(db.tokens).sort((a, b) => (a.seq || 0) - (b.seq || 0));
+  document.getElementById('token-total-count').textContent = list.length;
+
+  const classes = [...new Set(list.map(t => t.className))];
+  document.getElementById('extend-class-select').innerHTML = classes
+    .map(c => `<option value="${c}">Klasse ${c}</option>`)
+    .join('');
+
+  document.getElementById('admin-tokens-table').innerHTML = list.map((t, idx) => {
+    const catTitle = (db.catalogs[t.catalogId] || {}).title || '—';
+    const statusBadge = t.used
+      ? '<span class="badge badge-gold">Abgegeben</span>'
+      : '<span class="badge badge-green">Offen</span>';
+    return `
+      <tr>
+        <td>${t.seq || idx + 1}</td>
+        <td>${t.className}</td>
+        <td class="font-mono">${t.alias}</td>
+        <td class="font-mono">${t.pin}</td>
+        <td>${catTitle}</td>
+        <td>${statusBadge}</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function printControlList() {
+  const list = Object.values(db.tokens).sort((a, b) => (a.seq || 0) - (b.seq || 0));
+  const rowsHtml = list.map((t, i) => `
+    <tr>
+      <td>${t.seq || i + 1}</td>
+      <td>${t.className}</td>
+      <td class="font-mono">${t.alias}</td>
+      <td class="font-mono">${t.pin}</td>
+      <td>${t.used ? 'Abgegeben' : 'Offen'}</td>
+      <td style="border-bottom:1px solid #999;min-width:170px;"></td>
+    </tr>
+  `).join('');
+
+  document.getElementById('print-area').innerHTML = `
+    <h2 style="text-align:center;">DIERCKE WISSEN • Gymnasium Haren — Fortlaufende Zugangsliste</h2>
+    <table>
+      <thead>
+        <tr><th>Lfd. Nr.</th><th>Klasse</th><th>Teilnehmer-Alias</th><th>PIN</th><th>Status</th><th>Name / Unterschrift (bei Ausgabe)</th></tr>
+      </thead>
+      <tbody>${rowsHtml}</tbody>
+    </table>
+  `;
+  window.print();
+}
+
+function printPasses() {
+  const list = Object.values(db.tokens).sort((a, b) => (a.seq || 0) - (b.seq || 0));
+  const cardsHtml = list.map(t => `
+    <div class="no-break" style="border:2px solid #173F4F;border-radius:12px;padding:12px;background:#FFFDF9;">
+      <div style="font-weight:900;color:#173F4F;">DIERCKE WISSEN • Gymnasium Haren</div>
+      <div style="font-size:0.8rem;color:#5C6B73;">Klasse ${t.className} • Nr. ${t.seq || ''}</div>
+      <div style="margin-top:8px;font-size:0.95rem;">
+        Alias: <strong class="font-mono">${t.alias}</strong> &nbsp;|&nbsp; PIN: <strong class="font-mono">${t.pin}</strong>
+      </div>
+    </div>
+  `).join('');
+
+  document.getElementById('print-area').innerHTML = `<div class="pass-grid">${cardsHtml}</div>`;
+  window.print();
+}
+async function selectSubmissionFolder() {
+  if (!window.showDirectoryPicker) {
+    return alert('Dein Browser unterstützt keine direkte Ordnerwahl. Die Abgaben werden stattdessen automatisch in den Download-Ordner gespeichert.');
+  }
+  try {
+    submissionDirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+    const badge = document.getElementById('folder-status-badge');
+    if (badge) {
+      badge.textContent = `Ordner: ${submissionDirHandle.name}`;
+      badge.className = 'badge badge-green';
+    }
+  } catch (err) {}
+}
+
+async function importSubmissionsFromFolder() {
+  try {
+    if (!submissionDirHandle && window.showDirectoryPicker) {
+      submissionDirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+      const badge = document.getElementById('folder-status-badge');
+      if (badge) {
+        badge.textContent = `Ordner: ${submissionDirHandle.name}`;
+        badge.className = 'badge badge-green';
+      }
+    }
+    if (!submissionDirHandle) return;
+
+    let added = 0;
+    let skipped = 0;
+
+    for await (const entry of submissionDirHandle.values()) {
+      if (entry.kind === 'file' && entry.name.toLowerCase().endsWith('.json')) {
+        try {
+          const file = await entry.getFile();
+          const data = JSON.parse(await file.text());
+          if (data && data.alias && Array.isArray(data.details)) {
+            if (!db.submissions.some(s => s.alias === data.alias)) {
+              db.submissions.push(data);
+              if (db.tokens[data.alias]) db.tokens[data.alias].used = true;
+              added++;
+            } else {
+              skipped++;
+            }
+          }
+        } catch (e) {}
+      }
+    }
+
+    await saveDB();
+    renderResultsTable();
+    renderTokensTable();
+    alert(`Ordner-Einlesung abgeschlossen:\n• ${added} neue Abgabe(n) geladen\n• ${skipped} bereits vorhandene übersprungen`);
+  } catch (err) {
+    alert('Ordner konnte nicht gelesen werden: ' + err.message);
+  }
+}
+function getRankedSubmissions() {
+  return [...db.submissions].sort((a, b) => {
+    const qa = a.maxScore ? a.totalScore / a.maxScore : 0;
+    const qb = b.maxScore ? b.totalScore / b.maxScore : 0;
+    if (qb !== qa) return qb - qa;
+
+    for (let s = 1; s <= 3; s++) {
+      const rx = new RegExp(`Stichfrage\\s*${s}`, 'i');
+      const da = a.details.find(d => rx.test(d.qText));
+      const dbv = b.details.find(d => rx.test(d.qText));
+      if (da && dbv) {
+        const ref = parseFloat(String(da.correctVal).replace(',', '.'));
+        const va = parseFloat(String(da.userVal).replace(',', '.'));
+        const vb = parseFloat(String(dbv.userVal).replace(',', '.'));
+        if (!isNaN(ref) && !isNaN(va) && !isNaN(vb) && ref !== 0) {
+          const ea = Math.abs(va - ref) / Math.abs(ref);
+          const eb = Math.abs(vb - ref) / Math.abs(ref);
+          if (Math.abs(ea - eb) > 0.02) return ea - eb;
+        }
+      }
+    }
+    return String(a.className).localeCompare(String(b.className), 'de');
+  });
+}
+
+function renderResultsTable() {
+  const ranked = getRankedSubmissions();
+  document.getElementById('admin-results-table').innerHTML = ranked.map((s, idx) => {
+    const pct = s.maxScore ? Math.round((s.totalScore / s.maxScore) * 100) : 0;
+    const award = idx === 0 ? 'Schulsieger*in' : (pct >= 80 ? 'Urkunde (Sehr gut)' : 'Teilnahme-Urkunde');
+    return `
+      <tr>
+        <td><strong>#${idx + 1}</strong></td>
+        <td class="font-mono">${s.alias}</td>
+        <td>${s.className}</td>
+        <td><strong>${s.totalScore} / ${s.maxScore} Pkt.</strong> (${pct}%)</td>
+        <td><span class="badge badge-gold">${award}</span></td>
+        <td>
+          <button type="button" onclick="openSingleGrading('${s.alias}')" class="btn-outline" style="padding:5px 10px;font-size:0.78rem;">Bogen prüfen</button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function openFreetextReviewModal(autoMode) {
+  ftReviewQueue = [];
+  db.submissions.forEach((sub, sIdx) => {
+    sub.details.forEach((det, dIdx) => {
+      if (det.type === 'estimate') ftReviewQueue.push({ sIdx, dIdx, sub, det });
+    });
+  });
+
+  if (!ftReviewQueue.length) {
+    if (!autoMode) alert('Keine Freitext-Antworten zum Prüfen vorhanden.');
+    return;
+  }
+
+  document.getElementById('ft-review-subtitle').textContent = `Freitext-Eingaben prüfen (${ftReviewQueue.length} Einträge)`;
+  document.getElementById('ft-review-list').innerHTML = ftReviewQueue.map((item, k) => `
+    <div class="card" style="padding:12px;">
+      <div><strong>${item.sub.alias}</strong> (Kl. ${item.sub.className}) • <em>${item.det.qText}</em></div>
+      <div style="margin:6px 0;">Schüler-Antwort: <strong>${item.det.userVal || '—'}</strong> | Muster: <strong>${item.det.correctVal || '—'}</strong></div>
+      <div class="flex-row">
+        <label style="margin:0;">Punkte (max. ${item.det.maxPoints}):
+          <input type="number" step="0.5" min="0" max="${item.det.maxPoints}" value="${item.det.points}" onchange="updateFtScore(${k}, this.value)" style="width:85px;display:inline;">
+        </label>
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('modal-freetext-review').classList.remove('hidden');
+}
+
+function updateFtScore(k, val) {
+  const it = ftReviewQueue[k];
+  const pts = Math.max(0, Math.min(it.det.maxPoints, parseFloat(val) || 0));
+  it.det.points = pts;
+  it.det.isCorrect = pts > 0;
+  it.sub.totalScore = it.sub.details.reduce((sum, d) => sum + (parseFloat(d.points) || 0), 0);
+  saveDB();
+  renderResultsTable();
+}
+
+function closeFreetextModal() {
+  document.getElementById('modal-freetext-review').classList.add('hidden');
+  renderResultsTable();
+}
+
+let gradingSubIndex = null;
+function openSingleGrading(alias) {
+  gradingSubIndex = db.submissions.findIndex(s => s.alias === alias);
+  const sub = db.submissions[gradingSubIndex];
+  if (!sub) return;
+
+  document.getElementById('grading-title').textContent = `Bogen prüfen: ${sub.alias} (Klasse ${sub.className})`;
+  document.getElementById('grading-items-list').innerHTML = sub.details.map((d, i) => {
+    const shownAns = d.type === 'mc' ? (d.userVal !== null ? ['A', 'B', 'C', 'D'][d.userVal] : '—') : (d.userVal || '—');
+    return `
+      <div class="card" style="padding:10px;">
+        <div><strong>Frage ${i + 1}:</strong> ${d.qText}</div>
+        <div>Antwort: <strong>${shownAns}</strong> | Richtig: <strong>${d.correctVal || '—'}</strong></div>
+        <div style="margin-top:6px;">
+          Punkte: <input type="number" step="0.5" min="0" max="${d.maxPoints}" value="${d.points}" onchange="db.submissions[${gradingSubIndex}].details[${i}].points = parseFloat(this.value) || 0; recalcSub(${gradingSubIndex});" style="width:80px;display:inline;"> / ${d.maxPoints}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  recalcSub(gradingSubIndex);
+  document.getElementById('modal-grading').classList.remove('hidden');
+}
+
+function recalcSub(idx) {
+  const s = db.submissions[idx];
+  s.totalScore = s.details.reduce((a, b) => a + (parseFloat(b.points) || 0), 0);
+  document.getElementById('grading-total-preview').textContent = `Gesamtpunktzahl: ${s.totalScore} / ${s.maxScore}`;
+}
+
+function saveManualGrades() {
+  saveDB();
+  renderResultsTable();
+  document.getElementById('modal-grading').classList.add('hidden');
+}
+
+function clearAllSubmissions() {
+  if (confirm('Alle Ergebnisse löschen?')) {
+    db.submissions = [];
+    saveDB();
+    renderResultsTable();
+  }
+}
+
+function resetOnlySubmissionsKeepMaster() {
+  if (confirm('Neuen Durchgang starten? Alle Abgaben werden gelöscht, Kataloge & Zugänge bleiben erhalten.')) {
+    db.submissions = [];
+    Object.values(db.tokens).forEach(t => { t.used = false; });
+    saveDB();
+    renderResultsTable();
+    renderTokensTable();
+  }
+}
+function exportResultsCSV() {
+  const rows = [
+    ['Rang', 'Alias', 'Klasse', 'Punkte', 'MaxPunkte'],
+    ...getRankedSubmissions().map((s, i) => [i + 1, s.alias, s.className, s.totalScore, s.maxScore])
+  ];
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([rows.map(r => r.join(';')).join('\n')], { type: 'text/csv;charset=utf-8;' }));
+  a.download = 'diercke_haren_ergebnisse.csv';
+  a.click();
+}
+
+function exportMasterDataOnly() {
+  const payload = { users: db.users, activeCatalogId: db.activeCatalogId, catalogs: db.catalogs, tokens: db.tokens };
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
+  a.download = 'diercke_haren_stammdaten.json';
+  a.click();
+}
+
+function exportFullBackup() {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' }));
+  a.download = 'diercke_haren_vollbackup.json';
+  a.click();
+}
+
+async function importFullBackup(e) {
+  const f = e.target.files[0];
+  if (!f) return;
+  const data = JSON.parse(await f.text());
+  if (data.catalogs) db.catalogs = { ...db.catalogs, ...data.catalogs };
+  if (data.tokens) db.tokens = { ...db.tokens, ...data.tokens };
+  if (Array.isArray(data.submissions)) db.submissions = data.submissions;
+  if (Array.isArray(data.users)) db.users = data.users;
+  await saveDB();
+  renderAdminAll();
+  alert('Daten importiert!');
+}
+
+function toggleCustomCertUpload() {
+  const isCustom = document.getElementById('cert-design-select').value === 'custom';
+  document.getElementById('custom-cert-box').classList.toggle('hidden', !isCustom);
+}
+
+function handleCustomCertImage(e) {
+  const f = e.target.files[0];
+  if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => { customCertDataUrl = rd.result; };
+  rd.readAsDataURL(f);
+}
+
+function getFilteredCertList() {
+  const ranked = getRankedSubmissions();
+  const mode = document.getElementById('cert-filter-select').value;
+  return mode === 'all'
+    ? ranked
+    : ranked.filter((s, i) => i === 0 || (s.maxScore && s.totalScore / s.maxScore >= 0.8));
+}
+
+function printHonorsList() {
+  const list = getFilteredCertList();
+  const datePlace = document.getElementById('cert-date-place').value;
+  const rowsHtml = list.map((s, i) => `
+    <tr>
+      <td><strong>Nr. ${i + 1}</strong></td>
+      <td>#${i + 1}</td>
+      <td class="font-mono">${s.alias}</td>
+      <td>${s.className}</td>
+      <td>${s.totalScore} / ${s.maxScore}</td>
+    </tr>
+  `).join('');
+
+  document.getElementById('print-area').innerHTML = `
+    <h2>DIERCKE WISSEN • Gymnasium Haren — Ehrungs- & Zuordnungsliste</h2>
+    <p>${datePlace}</p>
+    <table>
+      <thead><tr><th>Urkunden-Nr.</th><th>Rang</th><th>Teilnehmer-Alias</th><th>Klasse</th><th>Punkte</th></tr></thead>
+      <tbody>${rowsHtml}</tbody>
+    </table>
+  `;
+  window.print();
+}
+
+function printCertificates() {
+  const list = getFilteredCertList();
+  const design = document.getElementById('cert-design-select').value;
+  const datePlace = document.getElementById('cert-date-place').value;
+  const topPct = document.getElementById('custom-cert-top').value || 38;
+  const color = document.getElementById('custom-cert-color').value || '#173F4F';
+
+  document.body.classList.add('printing-certificates');
+  document.getElementById('print-area').innerHTML = list.map((s, i) => {
+    const title = i === 0 ? 'Schulsieger*in' : 'Teilnahme- & Erfolgsurkunde';
+
+    if (design === 'custom' && customCertDataUrl) {
+      return `
+        <div class="cert-page" style="position:relative;">
+          <img src="${customCertDataUrl}" style="width:100%;height:100%;object-fit:cover;">
+          <div style="position:absolute;top:${topPct}%;left:0;right:0;text-align:center;color:${color};">
+            <div style="font-size:2rem;font-weight:900;">${title}</div>
+            <div style="margin:24px auto;width:65%;border-bottom:2px solid ${color};padding-bottom:6px;font-size:1.2rem;">
+              Name: ____________________________
+            </div>
+            <div style="font-size:1rem;">Klasse ${s.className} • ${s.totalScore} / ${s.maxScore} Punkte • ${datePlace}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    const cls = design === 'modern' ? 'cert-modern' : (design === 'dynamic' ? 'cert-dynamic' : 'cert-classic');
+    return `
+      <div class="cert-page ${cls}" style="padding:36px;display:flex;flex-direction:column;justify-content:space-between;text-align:center;">
+        <div style="position:absolute;top:14px;right:18px;font-size:0.85rem;color:#666;">Urkunden-Nr. ${i + 1}</div>
+        <div>
+          <div style="font-size:2.2rem;font-weight:900;color:#173F4F;">DIERCKE <span style="color:#C88D28;">WISSEN</span></div>
+          <div style="font-size:1.1rem;font-weight:700;color:#3E7B58;">Gymnasium Haren</div>
+        </div>
+        <div>
+          <div style="font-size:1.6rem;font-weight:800;margin-bottom:18px;">${title}</div>
+          <div style="font-size:1.15rem;margin:16px auto;max-width:75%;border-bottom:2px solid #173F4F;padding-bottom:8px;">
+            Name: __________________________________________
+          </div>
+          <div style="font-size:1.05rem;">
+            aus der Klasse <strong>${s.className}</strong> erreichte <strong>${s.totalScore} von ${s.maxScore} Punkten</strong>.
+          </div>
+        </div>
+        <div style="font-size:0.95rem;color:#5C6B73;">${datePlace} • Fachbereich Erdkunde, Gymnasium Haren</div>
+      </div>
+    `;
+  }).join('');
+
+  window.print();
+  setTimeout(() => {
+    document.body.classList.remove('printing-certificates');
+    document.getElementById('print-area').innerHTML = '';
+  }, 500);
+}
+</script>
+</body>
+</html>
