@@ -788,13 +788,14 @@ async function submitStudentTest(forceAuto = false) {
     if (q.type === 'mc' && val === q.correctIndex) {
       pts = maxPts;
       isCorrect = true;
-    } else if (isMatch) {
+     } else if (isMatch) {
       const uMap = (val && typeof val === 'object') ? val : {};
       let hits = 0;
       pairs.forEach((p, pi) => {
         if (uMap[pi] === p.right) hits++;
       });
-      pts = pairs.length ? Math.round((hits / pairs.length) * maxPts * 10) / 10 : 0;
+      const rawPts = pairs.length ? (hits / pairs.length) * maxPts : 0;
+      pts = Math.round(rawPts * 2) / 2;
       isCorrect = hits === pairs.length && pairs.length > 0;
       formattedUserVal = pairs.map((p, pi) => `${p.left} → ${uMap[pi] || '—'}`).join('; ');
       formattedCorrectVal = pairs.map(p => `${p.left} → ${p.right}`).join('; ');
