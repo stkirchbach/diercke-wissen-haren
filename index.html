@@ -531,6 +531,13 @@
             <label>Farbe: <input type="color" id="custom-cert-color" value="#173F4F"></label>
           </div>
         </div>
+        <div>
+          <label>Optional: Original Diercke-WISSEN-Logo hochladen (.png / .jpg)</label>
+          <div class="flex-row">
+            <input type="file" accept="image/*" onchange="handleCertLogoImage(event)" style="flex:1;">
+            <button type="button" onclick="clearCertLogoImage()" class="btn-outline" style="padding:7px 11px;font-size:0.8rem;">Standard</button>
+          </div>
+        </div>
         <div class="grid-2">
           <div>
             <label>Ort & Datum (Jahr wird automatisch gesetzt)</label>
@@ -2067,7 +2074,26 @@ async function importFullBackup(e) {
 }
 
 const certCustomNames = {};
+let customCertLogoDataUrl = localStorage.getItem('diercke_cert_logo_v1') || null;
 
+function handleCertLogoImage(e) {
+  const f = e.target.files[0];
+  if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    customCertLogoDataUrl = rd.result;
+    try { localStorage.setItem('diercke_cert_logo_v1', customCertLogoDataUrl); } catch (err) {}
+    alert('Urkunden-Logo übernommen!');
+  };
+  rd.readAsDataURL(f);
+}
+
+function clearCertLogoImage() {
+  customCertLogoDataUrl = null;
+  localStorage.removeItem('diercke_cert_logo_v1');
+  alert('Wieder Standard-Logo aktiv.');
+}
+  
 function initCertDefaults() {
   const inp = document.getElementById('cert-date-place');
   if (inp && !inp.value) {
@@ -2157,32 +2183,35 @@ function buildDierckeCertHtml({ subtitle, middleSectionHtml, datePlace, currentY
         </div>
 
         <div style="margin:6px auto;">
-          <div style="display:inline-flex;align-items:center;gap:18px;background:#0F4C81;border-radius:10px;padding:12px 22px;color:#FFF;box-shadow:0 3px 10px rgba(15,76,129,0.18);">
-            <div style="text-align:center;">
-              <div style="font-family:'Arial Narrow',Impact,sans-serif;font-size:2.9rem;font-weight:900;letter-spacing:1.5px;line-height:0.95;color:#FFFFFF;">
-                DIERCKE
-              </div>
-              <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px;">
-                <span style="height:2px;width:24px;background:#F37032;display:inline-block;"></span>
-                <span style="font-size:1.15rem;font-weight:700;letter-spacing:3px;color:#93C5FD;">WISSEN</span>
-                <span style="height:2px;width:24px;background:#F37032;display:inline-block;"></span>
-              </div>
-              <div style="font-size:0.82rem;color:#E2E8F0;margin-top:4px;">Der Geographie-Wettbewerb</div>
-            </div>
+          ${customCertLogoDataUrl
+            ? `<img src="${customCertLogoDataUrl}" alt="Diercke WISSEN Logo" style="max-height:135px;max-width:80%;object-fit:contain;display:block;margin:0 auto;">`
+            : `<div style="display:inline-flex;align-items:center;gap:18px;background:#0F4C81;border-radius:10px;padding:12px 22px;color:#FFF;box-shadow:0 3px 10px rgba(15,76,129,0.18);">
+                <div style="text-align:center;">
+                  <div style="font-family:'Arial Narrow',Impact,sans-serif;font-size:2.9rem;font-weight:900;letter-spacing:1.5px;line-height:0.95;color:#FFFFFF;">
+                    DIERCKE
+                  </div>
+                  <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px;">
+                    <span style="height:2px;width:24px;background:#F37032;display:inline-block;"></span>
+                    <span style="font-size:1.15rem;font-weight:700;letter-spacing:3px;color:#93C5FD;">WISSEN</span>
+                    <span style="height:2px;width:24px;background:#F37032;display:inline-block;"></span>
+                  </div>
+                  <div style="font-size:0.82rem;color:#E2E8F0;margin-top:4px;">Der Geographie-Wettbewerb</div>
+                </div>
 
-            <svg style="width:86px;height:86px;" viewBox="0 0 100 100">
-              <circle cx="50" cy="50" r="45" fill="#4DA6D6" stroke="#FFFFFF" stroke-width="2.5"/>
-              <ellipse cx="50" cy="50" rx="22" ry="45" fill="none" stroke="#BCE3F7" stroke-width="1"/>
-              <ellipse cx="50" cy="50" rx="38" ry="45" fill="none" stroke="#BCE3F7" stroke-width="1"/>
-              <line x1="5" y1="50" x2="95" y2="50" stroke="#BCE3F7" stroke-width="1"/>
-              <line x1="12" y1="28" x2="88" y2="28" stroke="#BCE3F7" stroke-width="1"/>
-              <line x1="12" y1="72" x2="88" y2="72" stroke="#BCE3F7" stroke-width="1"/>
-              <path d="M44,18 L54,16 L58,24 L50,30 L42,27 Z" fill="#F37032"/>
-              <path d="M42,35 L56,34 L63,46 L57,68 L49,72 L45,54 L39,45 Z" fill="#F37032"/>
-              <path d="M58,20 L82,22 L86,38 L72,44 L60,36 Z" fill="#F37032"/>
-              <path d="M72,58 L84,58 L86,68 L74,70 Z" fill="#F37032"/>
-            </svg>
-          </div>
+                <svg style="width:86px;height:86px;" viewBox="0 0 100 100">
+                  <circle cx="50" cy="50" r="45" fill="#4DA6D6" stroke="#FFFFFF" stroke-width="2.5"/>
+                  <ellipse cx="50" cy="50" rx="22" ry="45" fill="none" stroke="#BCE3F7" stroke-width="1"/>
+                  <ellipse cx="50" cy="50" rx="38" ry="45" fill="none" stroke="#BCE3F7" stroke-width="1"/>
+                  <line x1="5" y1="50" x2="95" y2="50" stroke="#BCE3F7" stroke-width="1"/>
+                  <line x1="12" y1="28" x2="88" y2="28" stroke="#BCE3F7" stroke-width="1"/>
+                  <line x1="12" y1="72" x2="88" y2="72" stroke="#BCE3F7" stroke-width="1"/>
+                  <path d="M44,18 L54,16 L58,24 L50,30 L42,27 Z" fill="#F37032"/>
+                  <path d="M42,35 L56,34 L63,46 L57,68 L49,72 L45,54 L39,45 Z" fill="#F37032"/>
+                  <path d="M58,20 L82,22 L86,38 L72,44 L60,36 Z" fill="#F37032"/>
+                  <path d="M72,58 L84,58 L86,68 L74,70 Z" fill="#F37032"/>
+                </svg>
+              </div>`
+          }
           <div style="font-size:0.9rem;color:#355885;font-weight:700;margin-top:8px;">Gymnasium Haren • ${datePlace}</div>
         </div>
 
