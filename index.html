@@ -798,9 +798,22 @@ async function submitStudentTest(forceAuto = false) {
       isCorrect = hits === pairs.length && pairs.length > 0;
       formattedUserVal = pairs.map((p, pi) => `${p.left} → ${uMap[pi] || '—'}`).join('; ');
       formattedCorrectVal = pairs.map(p => `${p.left} → ${p.right}`).join('; ');
-    } else if (q.type === 'estimate' && hasAns && String(val).trim().toLowerCase() === String(q.correctText).trim().toLowerCase()) {
-      pts = maxPts;
-      isCorrect = true;
+    } else if (q.type === 'estimate' && hasAns) {
+      const userClean = String(val).trim().toLowerCase();
+      const rawRef = String(q.correctText || '').trim().toLowerCase();
+
+      if (rawRef.includes('|')) {
+        const validTerms = rawRef.split('|').map(t => t.trim()).filter(Boolean);
+        const matched = new Set();
+        validTerms.forEach(term => {
+          if (userClean.includes(term)) matched.add(term);
+        });
+        pts = Math.min(maxPts, matched.size);
+        isCorrect = pts >= maxPts && maxPts > 0;
+      } else if (userClean === rawRef) {
+        pts = maxPts;
+        isCorrect = true;
+      }
     }
 
     autoScore += pts;
