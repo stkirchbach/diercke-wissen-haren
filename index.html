@@ -621,7 +621,16 @@ function renderCurrentQuestion() {
     optBox.appendChild(grid);
   } else if (q.type === 'match') {
     const pairs = q.pairs || [];
-    const choices = [...new Set(pairs.map(p => p.right).filter(Boolean))];
+    if (!q._shuffledChoices) {
+      const uniqueChoices = [...new Set(pairs.map(p => p.right).filter(Boolean))];
+      for (let k = uniqueChoices.length - 1; k > 0; k--) {
+        const r = Math.floor(Math.random() * (k + 1));
+        [uniqueChoices[k], uniqueChoices[r]] = [uniqueChoices[r], uniqueChoices[k]];
+      }
+      q._shuffledChoices = uniqueChoices;
+    }
+
+    const choices = q._shuffledChoices;
     const selMap = (curVal && typeof curVal === 'object') ? curVal : {};
     const wrap = document.createElement('div');
     wrap.className = 'space-y';
