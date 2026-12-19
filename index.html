@@ -306,7 +306,7 @@
 
   <!-- VIEW 5: ADMIN-DASHBOARD -->
   <div id="view-admin" class="hidden admin-wrap">
-       <div class="admin-header">
+      <div class="admin-header">
       <div>
         <h1 style="color:#FFF;">
           DIERCKE WISSEN • Verwaltung
@@ -1108,9 +1108,9 @@ function deleteTeacherAccount(code) {
 }
 
 function renderUserAccounts() {
-  const myLvl = getRoleLevel(currentUser);
+  const myLvl = typeof getRoleLevel === 'function' ? getRoleLevel(currentUser) : 3;
   document.getElementById('user-accounts-table').innerHTML = db.users.map(u => {
-    const tLvl = getRoleLevel(u);
+    const tLvl = typeof getRoleLevel === 'function' ? getRoleLevel(u) : 1;
     const canManage = myLvl > tLvl && u.role !== 'admin';
     const roleBadge = u.role === 'admin'
       ? '<span class="badge badge-gold">Haupt-Admin</span>'
