@@ -306,19 +306,30 @@
 
   <!-- VIEW 5: ADMIN-DASHBOARD -->
   <div id="view-admin" class="hidden admin-wrap">
-    <div class="admin-header">
+       <div class="admin-header">
       <div>
-        <h1 style="color:#FFF;">DIERCKE WISSEN • Verwaltung <span id="role-badge-pill" class="badge badge-gold" style="margin-left:8px;"></span></h1>
+        <h1 style="color:#FFF;">
+          DIERCKE WISSEN • Verwaltung
+          <span id="role-badge-pill" class="badge badge-gold" style="margin-left:8px;"></span>
+          <span id="cloud-status-pill" class="badge badge-green" style="margin-left:6px;font-size:0.72rem;">Cloud Live</span>
+        </h1>
         <div style="font-size:0.85rem;opacity:0.85;">Gymnasium Haren • Kataloge, Klassen, Auswertung & Urkunden</div>
       </div>
       <div class="flex-row">
-        <button type="button" onclick="exportMasterDataOnly()" class="btn-success" style="padding:8px 12px;font-size:0.82rem;">Stammdaten sichern</button>
-        <button type="button" onclick="exportFullBackup()" class="btn-outline" style="padding:8px 12px;font-size:0.82rem;">Komplett-Backup</button>
-        <label class="btn-outline" style="padding:8px 12px;font-size:0.82rem;margin:0;cursor:pointer;">
-          Import <input type="file" accept=".json" onchange="importFullBackup(event)" class="hidden">
-        </label>
-        <button type="button" onclick="changeOwnPassword()" class="btn-outline" style="padding:8px 12px;font-size:0.82rem;">Passwort</button>
-        <button type="button" onclick="exitAdmin()" class="btn-amber" style="padding:8px 12px;font-size:0.82rem;">Schüler-Ansicht</button>
+        <details style="position:relative;">
+          <summary style="list-style:none;cursor:pointer;background:#FFFDF9;color:var(--dw-teal);border:2px solid var(--dw-teal);border-radius:11px;padding:8px 13px;font-size:0.84rem;font-weight:800;">
+            Daten & Backup ▾
+          </summary>
+          <div class="card space-y" style="position:absolute;right:0;top:115%;z-index:40;min-width:225px;padding:12px;color:var(--dw-ink);">
+            <button type="button" onclick="exportMasterDataOnly()" class="btn-success w-full" style="padding:8px 10px;font-size:0.82rem;">Stammdaten sichern (.json)</button>
+            <button type="button" onclick="exportFullBackup()" class="btn-outline w-full" style="padding:8px 10px;font-size:0.82rem;">Komplett-Backup (.json)</button>
+            <label class="btn-outline w-full" style="padding:8px 10px;font-size:0.82rem;margin:0;cursor:pointer;">
+              Backup importieren <input type="file" accept=".json" onchange="importFullBackup(event)" class="hidden">
+            </label>
+          </div>
+        </details>
+        <button type="button" onclick="changeOwnPassword()" class="btn-outline" style="padding:8px 12px;font-size:0.84rem;">Passwort</button>
+        <button type="button" onclick="exitAdmin()" class="btn-amber" style="padding:8px 12px;font-size:0.84rem;">Schüler-Ansicht</button>
       </div>
     </div>
 
@@ -392,21 +403,26 @@
         </div>
       </div>
 
-      <div class="grid-2">
-        <div class="card space-y">
-          <h3>Option A: Word-Datei (.docx) hochladen</h3>
-          <p style="font-size:0.82rem;color:var(--muted);">Format: <code>F: Fragetext (2 Punkte)</code>, <code>A) ...</code>, <code>*B) Richtige Lösung</code>, Freitext/Schätzfrage: <code>Lösung: ...</code></p>
-          <input type="file" accept=".docx" onchange="handleDocxUpload(event)">
-        </div>
-        <div class="card space-y">
-          <h3>Option B: Text einfügen (Copy & Paste)</h3>
-          <textarea id="raw-quiz-text" rows="3" placeholder="F: Frage... (2 Punkte)&#10;A) Option 1&#10;*B) Richtige Option"></textarea>
-          <div class="top-bar">
-            <button type="button" onclick="loadDemoQuiz()" class="btn-link">Beispiel laden</button>
-            <button type="button" onclick="parseRawTextToQuiz()" class="btn-success">Text importieren</button>
+      <details class="card" style="padding:14px 20px;">
+        <summary style="cursor:pointer;font-weight:800;color:var(--dw-teal);font-size:1rem;">
+          + Aufgaben importieren (Word-Datei .docx, Textdatei .txt oder Copy &amp; Paste)
+        </summary>
+        <div class="grid-2" style="margin-top:14px;">
+          <div class="card space-y" style="background:#FFFDF9;">
+            <h3>Option A: Datei hochladen (.docx oder .txt)</h3>
+            <p style="font-size:0.82rem;color:var(--muted);">Format: <code>F: Fragetext (2 Punkte)</code>, <code>A) ...</code>, <code>*B) Richtige Lösung</code>, Zuordnung: <code>Z: Links = Rechts</code>, Freitext: <code>Lösung: ...</code></p>
+            <input type="file" accept=".docx,.txt" onchange="handleDocxUpload(event)">
+          </div>
+          <div class="card space-y" style="background:#FFFDF9;">
+            <h3>Option B: Text einfügen (Copy &amp; Paste)</h3>
+            <textarea id="raw-quiz-text" rows="3" placeholder="F: Frage... (2 Punkte)&#10;A) Option 1&#10;*B) Richtige Option"></textarea>
+            <div class="top-bar">
+              <button type="button" onclick="loadDemoQuiz()" class="btn-link">Beispiel laden</button>
+              <button type="button" onclick="parseRawTextToQuiz()" class="btn-success">Text importieren</button>
+            </div>
           </div>
         </div>
-      </div>
+      </details>
 
       <div class="card space-y">
         <div class="top-bar">
@@ -438,8 +454,9 @@
           <button type="button" onclick="extendExistingClass()" class="btn-success">+ Ergänzen</button>
         </div>
       </div>
+      <div id="class-summary-cards" class="grid-2"></div>
       <div class="card space-y">
-        <div class="top-bar">
+                <div class="top-bar">
           <div class="flex-row">
             <h3 style="margin:0;">Zugänge (<span id="token-total-count">0</span>)</h3>
             <select id="tokens-scope-filter" onchange="renderTokensTable()" style="width:auto;padding:6px 12px;font-size:0.86rem;">
@@ -448,8 +465,8 @@
             </select>
           </div>
           <div class="flex-row">
-            <button type="button" onclick="selectSubmissionFolder()" class="btn-primary">Abgabe-Ordner wählen</button>
-            <span id="folder-status-badge" class="badge badge-gold">Kein Ordner gewählt</span>
+            <button type="button" onclick="selectSubmissionFolder()" class="btn-primary local-folder-only">Abgabe-Ordner wählen</button>
+            <span id="folder-status-badge" class="badge badge-gold local-folder-only">Kein Ordner gewählt</span>
             <button type="button" onclick="printPasses()" class="btn-success">Expeditions-Pässe drucken</button>
             <button type="button" onclick="printControlList()" class="btn-amber">Fortlaufende Zugangsliste drucken</button>
             <button type="button" onclick="clearAllTokens()" class="btn-link" style="color:#B91C1C;">Alle löschen</button>
@@ -461,7 +478,7 @@
 
     <!-- TAB 3: AUSWERTUNG -->
     <div id="tab-results" class="admin-panel hidden space-y">
-            <div class="card top-bar">
+      <div class="card top-bar">
         <div class="flex-row">
           <h3 style="margin:0;">Ergebnisliste</h3>
           <select id="results-scope-filter" onchange="renderResultsTable()" style="width:auto;padding:6px 12px;font-size:0.86rem;">
@@ -470,13 +487,13 @@
           </select>
         </div>
         <div class="flex-row">
+          <button type="button" onclick="importSubmissionsFromFolder()" class="btn-primary local-folder-only">Ordner-Abgaben einlesen (1-Klick)</button>
           <button type="button" onclick="openFreetextReviewModal(false)" class="btn-amber">Freitexte prüfen</button>
           <button type="button" onclick="exportResultsCSV()" class="btn-success">CSV exportieren</button>
           <button type="button" onclick="clearAllSubmissions()" class="btn-danger">Ergebnisse leeren</button>
         </div>
       </div>
-      <div class="card"><table><thead><tr><th>Rang</th><th>Alias</th><th>Klasse</th><th>Punkte & Stichfragen</th><th>Auszeichnung</th><th>Aktion</th></tr></thead><tbody id="admin-results-table"></tbody></table></div>
-    </div>
+
 
     <!-- TAB 4: URKUNDEN -->
     <div id="tab-certs" class="admin-panel hidden grid-2">
@@ -1334,11 +1351,26 @@ function parseRawTextToQuiz() {
   getActiveCatalog().questions.push(...parsed); saveDB(); renderAdminQuestions(); renderCatalogControls();
 }
 async function handleDocxUpload(e) {
-  const f = e.target.files[0]; if (!f || !window.mammoth) return;
-  const r = await mammoth.extractRawText({ arrayBuffer: await f.arrayBuffer() });
-  const parsed = parseQuizText(r.value);
-  if (!parsed.length) return alert('Im Word-Dokument wurden keine F: / A)-Aufgaben gefunden.');
-  getActiveCatalog().questions.push(...parsed); saveDB(); renderAdminQuestions(); renderCatalogControls();
+  const f = e.target.files[0];
+  if (!f) return;
+
+  let rawText = '';
+  if (f.name.toLowerCase().endsWith('.txt')) {
+    rawText = await f.text();
+  } else {
+    if (!window.mammoth) return alert('Word-Import-Bibliothek konnte nicht geladen werden. Bitte als .txt speichern oder Copy & Paste nutzen.');
+    const r = await mammoth.extractRawText({ arrayBuffer: await f.arrayBuffer() });
+    rawText = r.value;
+  }
+
+  const parsed = parseQuizText(rawText);
+  if (!parsed.length) return alert('In der Datei wurden keine Aufgaben im Format F: / A) / Z: / Lösung: gefunden.');
+
+  getActiveCatalog().questions.push(...parsed);
+  e.target.value = '';
+  saveDB();
+  renderAdminQuestions();
+  renderCatalogControls();
 }
 function loadDemoQuiz() {
   document.getElementById('raw-quiz-text').value = 'F: Wie heißt der Hauptstadt-Fluss Frankreichs? (1 Punkt)\nA) Rhone\n*B) Seine\nC) Loire\nD) Garonne\nF: Stichfrage 2: Wie viele Einwohner hat Haren (Ems) ungefähr? (2 Punkte)\nLösung: 24000';
@@ -1625,8 +1657,55 @@ function getFilteredTokens() {
   return list;
 }
 
+function deleteClassTokens(cls) {
+  if (!confirm(`Alle Zugänge der Klasse ${cls} wirklich löschen?`)) return;
+  Object.keys(db.tokens).forEach(alias => {
+    if (db.tokens[alias].className === cls) delete db.tokens[alias];
+  });
+  saveDB();
+  renderTokensTable();
+}
+
+function renderClassSummaryCards(list) {
+  const wrap = document.getElementById('class-summary-cards');
+  if (!wrap) return;
+  const classes = [...new Set(list.map(t => t.className))];
+
+  if (!classes.length) {
+    wrap.innerHTML = '';
+    return;
+  }
+
+  wrap.innerHTML = classes.map(cls => {
+    const clsTokens = list.filter(t => t.className === cls);
+    const done = clsTokens.filter(t => t.used).length;
+    const total = clsTokens.length;
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    const catTitle = (db.catalogs[clsTokens[0].catalogId] || {}).title || '—';
+
+    return `
+      <div class="card space-y" style="padding:15px;">
+        <div class="top-bar">
+          <div>
+            <h3 style="margin:0;">Klasse ${cls}</h3>
+            <div style="font-size:0.8rem;color:var(--dw-muted);">${catTitle}</div>
+          </div>
+          <span class="badge ${done === total && total > 0 ? 'badge-green' : 'badge-gold'}">${done} / ${total} abgegeben (${pct}%)</span>
+        </div>
+        <div class="progress-wrap" style="height:9px;"><div class="progress-fill" style="width:${pct}%;"></div></div>
+        <div class="flex-row" style="justify-content:flex-end;gap:6px;">
+          <button type="button" onclick="printPasses('${cls}')" class="btn-success" style="padding:5px 10px;font-size:0.78rem;">Pässe (${cls})</button>
+          <button type="button" onclick="printControlList('${cls}')" class="btn-amber" style="padding:5px 10px;font-size:0.78rem;">Liste (${cls})</button>
+          <button type="button" onclick="deleteClassTokens('${cls}')" class="btn-danger" style="padding:5px 10px;font-size:0.78rem;">Löschen</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
 function renderTokensTable() {
   const list = getFilteredTokens();
+  renderClassSummaryCards(list);
   document.getElementById('token-total-count').textContent = list.length;
 
   const classes = [...new Set(list.map(t => t.className))];
@@ -1652,8 +1731,8 @@ function renderTokensTable() {
   }).join('');
 }
 
-function printControlList() {
-  const list = getFilteredTokens();
+function printControlList(onlyClass = null) {
+  const list = getFilteredTokens().filter(t => !onlyClass || t.className === onlyClass);
   const rowsHtml = list.map((t, i) => `
     <tr>
       <td>${t.seq || i + 1}</td>
@@ -1666,7 +1745,7 @@ function printControlList() {
   `).join('');
 
   document.getElementById('print-area').innerHTML = `
-    <h2 style="text-align:center;">DIERCKE WISSEN • Gymnasium Haren — Fortlaufende Zugangsliste</h2>
+    <h2 style="text-align:center;">DIERCKE WISSEN • Gymnasium Haren — Fortlaufende Zugangsliste${onlyClass ? ' (Klasse ' + onlyClass + ')' : ''}</h2>
     <table>
       <thead>
         <tr><th>Lfd. Nr.</th><th>Klasse</th><th>Teilnehmer-Alias</th><th>PIN</th><th>Status</th><th>Name / Unterschrift (bei Ausgabe)</th></tr>
@@ -1677,8 +1756,8 @@ function printControlList() {
   window.print();
 }
 
-function printPasses() {
-  const list = getFilteredTokens();
+function printPasses(onlyClass = null) {
+  const list = getFilteredTokens().filter(t => !onlyClass || t.className === onlyClass);
   const cardsHtml = list.map(t => `
     <div class="no-break" style="border:2px solid #173F4F;border-radius:12px;padding:12px;background:#FFFDF9;">
       <div style="font-weight:900;color:#173F4F;">DIERCKE WISSEN • Gymnasium Haren</div>
@@ -1692,6 +1771,7 @@ function printPasses() {
   document.getElementById('print-area').innerHTML = `<div class="pass-grid">${cardsHtml}</div>`;
   window.print();
 }
+
 async function selectSubmissionFolder() {
   if (!window.showDirectoryPicker) {
     return alert('Dein Browser unterstützt keine direkte Ordnerwahl. Die Abgaben werden stattdessen automatisch in den Download-Ordner gespeichert.');
@@ -2051,6 +2131,13 @@ async function syncFromCloud(initial = false) {
     if (!res.ok) return;
     const remote = await res.json();
 
+    document.querySelectorAll('.local-folder-only').forEach(el => el.classList.add('hidden'));
+    const cloudPill = document.getElementById('cloud-status-pill');
+    if (cloudPill) {
+      cloudPill.textContent = 'Cloud Live';
+      cloudPill.className = 'badge badge-green';
+    }
+
     if (remote && !remote.empty && remote.catalogs) {
       db = remote;
       localStorage.setItem(DB_KEY, JSON.stringify(db));
@@ -2064,6 +2151,11 @@ async function syncFromCloud(initial = false) {
     }
   } catch (e) {
     console.warn('Cloud-Sync pausiert:', e);
+    const cloudPill = document.getElementById('cloud-status-pill');
+    if (cloudPill) {
+      cloudPill.textContent = 'Offline-Modus';
+      cloudPill.className = 'badge badge-gold';
+    }
   }
 }
 
