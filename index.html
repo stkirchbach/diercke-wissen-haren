@@ -2066,25 +2066,131 @@ function printHonorsList() {
 
 function printCertificates() {
   const list = getFilteredCertList();
+  if (!list.length) return alert('Keine Urkunden für die aktuelle Auswahl vorhanden.');
+
   const design = document.getElementById('cert-design-select').value;
   const datePlace = document.getElementById('cert-date-place').value;
   const topPct = document.getElementById('custom-cert-top').value || 38;
   const color = document.getElementById('custom-cert-color').value || '#173F4F';
+  const currentYear = new Date().getFullYear();
 
   document.body.classList.add('printing-certificates');
   document.getElementById('print-area').innerHTML = list.map((s, i) => {
-    const title = i === 0 ? 'Schulsieger*in' : 'Teilnahme- & Erfolgsurkunde';
+    const enteredName = (certCustomNames[s.alias] || '').trim();
+    const nameDisplayHtml = enteredName
+      ? `<div style="font-size:1.85rem;font-weight:900;color:#173F4F;border-bottom:2px solid #C88D28;display:inline-block;padding:4px 36px;">${enteredName}</div>`
+      : `<div style="font-size:1.15rem;margin:18px auto;max-width:76%;border-bottom:2px solid #173F4F;padding-bottom:8px;color:#5C6B73;">Name: __________________________________________</div>`;
 
     if (design === 'custom' && customCertDataUrl) {
       return `
         <div class="cert-page" style="position:relative;">
           <img src="${customCertDataUrl}" style="width:100%;height:100%;object-fit:cover;">
           <div style="position:absolute;top:${topPct}%;left:0;right:0;text-align:center;color:${color};">
-            <div style="font-size:2rem;font-weight:900;">${title}</div>
-            <div style="margin:24px auto;width:65%;border-bottom:2px solid ${color};padding-bottom:6px;font-size:1.2rem;">
-              Name: ____________________________
-            </div>
+            <div style="font-size:2rem;font-weight:900;">${s.roleTitle} ${currentYear}</div>
+            <div style="margin:20px auto;">${nameDisplayHtml}</div>
             <div style="font-size:1rem;">Klasse ${s.className} • ${s.totalScore} / ${s.maxScore} Punkte • ${datePlace}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    if (design === 'diercke') {
+      const isSchool = s.roleType === 'school';
+      const isClass = s.roleType === 'class';
+      const subtitle = isSchool
+        ? 'Schulsieger/in'
+        : (isClass ? 'Klassensieger/in' : 'Teilnahmeurkunde');
+
+      const middleSectionHtml = isSchool
+        ? `
+          <div style="border-bottom:1.5px solid #6488B8;height:66px;width:82%;margin:26px auto 18px auto;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;">
+            ${enteredName ? `<span style="font-size:2.1rem;font-weight:800;color:#0F4C81;">${enteredName}</span>` : ''}
+          </div>
+          <div style="font-size:1.1rem;color:#1A365D;line-height:1.55;max-width:86%;margin:0 auto;">
+            hat <strong>${currentYear}</strong> am Wettbewerb <strong>Diercke WISSEN</strong> erfolgreich teilgenommen<br>
+            und den Sieg auf Schulebene erreicht.
+          </div>
+        `
+        : `
+          <div style="background:#D9DCE7;height:66px;width:86%;margin:22px auto 18px auto;display:flex;align-items:center;justify-content:center;border-radius:2px;">
+            ${enteredName ? `<span style="font-size:2rem;font-weight:800;color:#0F4C81;">${enteredName}</span>` : ''}
+          </div>
+          <div style="font-size:1.12rem;color:#1A365D;line-height:1.55;max-width:86%;margin:0 auto;">
+            hat <strong>${currentYear}</strong> am Wettbewerb <strong>Diercke WISSEN</strong> erfolgreich teilgenommen<br>
+            ${isClass ? `und den Sieg auf Klassenebene (Klasse ${s.className}) erreicht.` : `in der Klasse ${s.className} erfolgreich teilgenommen.`}
+          </div>
+        `;
+
+      return `
+        <div class="cert-page" style="background:#CDD2DF;padding:13mm;box-sizing:border-box;position:relative;font-family:'Segoe UI',Arial,Helvetica,sans-serif;">
+          <div style="background:#FFFFFF;border:2px solid #355885;width:100%;height:100%;box-sizing:border-box;padding:28px 34px 26px 34px;display:flex;flex-direction:column;justify-content:space-between;text-align:center;position:relative;">
+            <div style="position:absolute;top:10px;right:14px;font-size:0.75rem;color:#7A869A;">Nr. ${i + 1}</div>
+
+            <div>
+              <div style="font-family:Georgia,'Times New Roman',serif;font-size:4.4rem;font-weight:900;color:#0F4C81;letter-spacing:4px;line-height:1;margin-top:8px;">
+                URKUNDE
+              </div>
+              <div style="font-size:2.55rem;font-weight:800;color:#F37032;margin-top:14px;letter-spacing:0.5px;">
+                ${subtitle}
+              </div>
+              ${middleSectionHtml}
+            </div>
+
+            <div style="margin:6px auto;">
+              <div style="display:inline-flex;align-items:center;gap:18px;background:#0F4C81;border-radius:10px;padding:12px 22px;color:#FFF;box-shadow:0 3px 10px rgba(15,76,129,0.18);">
+                <div style="text-align:center;">
+                  <div style="font-family:'Arial Narrow',Impact,sans-serif;font-size:2.9rem;font-weight:900;letter-spacing:1.5px;line-height:0.95;color:#FFFFFF;">
+                    DIERCKE
+                  </div>
+                  <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px;">
+                    <span style="height:2px;width:24px;background:#F37032;display:inline-block;"></span>
+                    <span style="font-size:1.15rem;font-weight:700;letter-spacing:3px;color:#93C5FD;">WISSEN</span>
+                    <span style="height:2px;width:24px;background:#F37032;display:inline-block;"></span>
+                  </div>
+                  <div style="font-size:0.82rem;color:#E2E8F0;margin-top:4px;">Der Geographie-Wettbewerb</div>
+                </div>
+
+                <svg style="width:86px;height:86px;" viewBox="0 0 100 100">
+                  <circle cx="50" cy="50" r="45" fill="#4DA6D6" stroke="#FFFFFF" stroke-width="2.5"/>
+                  <ellipse cx="50" cy="50" rx="22" ry="45" fill="none" stroke="#BCE3F7" stroke-width="1"/>
+                  <ellipse cx="50" cy="50" rx="38" ry="45" fill="none" stroke="#BCE3F7" stroke-width="1"/>
+                  <line x1="5" y1="50" x2="95" y2="50" stroke="#BCE3F7" stroke-width="1"/>
+                  <line x1="12" y1="28" x2="88" y2="28" stroke="#BCE3F7" stroke-width="1"/>
+                  <line x1="12" y1="72" x2="88" y2="72" stroke="#BCE3F7" stroke-width="1"/>
+                  <path d="M44,18 L54,16 L58,24 L50,30 L42,27 Z" fill="#F37032"/>
+                  <path d="M42,35 L56,34 L63,46 L57,68 L49,72 L45,54 L39,45 Z" fill="#F37032"/>
+                  <path d="M58,20 L82,22 L86,38 L72,44 L60,36 Z" fill="#F37032"/>
+                  <path d="M72,58 L84,58 L86,68 L74,70 Z" fill="#F37032"/>
+                </svg>
+              </div>
+              <div style="font-size:0.9rem;color:#355885;font-weight:700;margin-top:8px;">Gymnasium Haren • ${datePlace}</div>
+            </div>
+
+            <div style="display:flex;align-items:flex-end;justify-content:space-between;padding:0 8px 4px 8px;gap:14px;">
+              <div style="width:215px;text-align:center;">
+                <div style="border-bottom:1.5px solid #1A365D;height:36px;margin-bottom:6px;"></div>
+                <div style="font-size:0.78rem;color:#1A365D;line-height:1.3;font-weight:600;">
+                  Unterschrift der Schulleitung<br>und Schulstempel
+                </div>
+              </div>
+
+              <div style="width:185px;text-align:center;">
+                <div style="border-bottom:1.5px solid #1A365D;height:36px;margin-bottom:6px;"></div>
+                <div style="font-size:0.78rem;color:#1A365D;line-height:1.3;font-weight:600;">
+                  Unterschrift der Lehrkraft<br>&nbsp;
+                </div>
+              </div>
+
+              <div style="width:112px;height:126px;flex-shrink:0;">
+                <svg style="width:112px;height:126px;" viewBox="0 0 120 135">
+                  <polygon points="36,88 24,132 42,122 52,132 54,90" fill="#6488B8" stroke="#1E3A5F" stroke-width="1.5"/>
+                  <polygon points="84,88 96,132 78,122 68,132 66,90" fill="#6488B8" stroke="#1E3A5F" stroke-width="1.5"/>
+                  <circle cx="60" cy="54" r="44" fill="#F37032" stroke="#9A3412" stroke-width="2" stroke-dasharray="10 4"/>
+                  <circle cx="60" cy="54" r="35" fill="#FFFDF9" stroke="#F37032" stroke-width="2"/>
+                  <text x="60" y="62" text-anchor="middle" font-family="Georgia,serif" font-size="25" font-weight="900" fill="#0F4C81">${currentYear}</text>
+                </svg>
+              </div>
+            </div>
           </div>
         </div>
       `;
@@ -2095,14 +2201,12 @@ function printCertificates() {
       <div class="cert-page ${cls}" style="padding:36px;display:flex;flex-direction:column;justify-content:space-between;text-align:center;">
         <div style="position:absolute;top:14px;right:18px;font-size:0.85rem;color:#666;">Urkunden-Nr. ${i + 1}</div>
         <div>
-          <div style="font-size:2.2rem;font-weight:900;color:#173F4F;">DIERCKE <span style="color:#C88D28;">WISSEN</span></div>
+          <div style="font-size:2.2rem;font-weight:900;color:#173F4F;">DIERCKE <span style="color:#C88D28;">WISSEN</span> ${currentYear}</div>
           <div style="font-size:1.1rem;font-weight:700;color:#3E7B58;">Gymnasium Haren</div>
         </div>
         <div>
-          <div style="font-size:1.6rem;font-weight:800;margin-bottom:18px;">${title}</div>
-          <div style="font-size:1.15rem;margin:16px auto;max-width:75%;border-bottom:2px solid #173F4F;padding-bottom:8px;">
-            Name: __________________________________________
-          </div>
+          <div style="font-size:1.6rem;font-weight:800;margin-bottom:18px;">${s.roleTitle}</div>
+          ${nameDisplayHtml}
           <div style="font-size:1.05rem;">
             aus der Klasse <strong>${s.className}</strong> erreichte <strong>${s.totalScore} von ${s.maxScore} Punkten</strong>.
           </div>
